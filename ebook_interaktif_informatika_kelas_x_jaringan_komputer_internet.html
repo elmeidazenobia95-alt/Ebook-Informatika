@@ -1,0 +1,2127 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>eBook Interaktif Informatika X | Jaringan Komputer & Internet - SMAN 1 Cibatu</title>
+  
+  <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'Inter', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            brand: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              200: '#bfdbfe',
+              300: '#93c5fd',
+              400: '#60a5fa',
+              500: '#3b82f6',
+              600: '#2563eb',
+              700: '#1d4ed8',
+              800: '#1e40af',
+              900: '#1e3a8a',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(99, 102, 241, 0.35);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(99, 102, 241, 0.6);
+    }
+
+    /* Background Interactive Canvas */
+    #network-bg-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 0;
+      transition: opacity 0.4s ease;
+    }
+
+    /* Click Ripple Effect */
+    .cursor-ripple {
+      position: fixed;
+      border-radius: 50%;
+      transform: translate(-50%, -50%) scale(0);
+      pointer-events: none;
+      z-index: 9999;
+      border: 2px solid rgba(59, 130, 246, 0.65);
+      background: radial-gradient(circle, rgba(99, 102, 241, 0.25) 0%, transparent 70%);
+      animation: rippleAnim 0.75s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes rippleAnim {
+      to {
+        transform: translate(-50%, -50%) scale(3.5);
+        opacity: 0;
+      }
+    }
+
+    /* Glassmorphism Cards */
+    .glass-card {
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+    .dark .glass-card {
+      background: rgba(15, 23, 42, 0.84);
+    }
+
+    /* Flip / Expandable Hardware Cards */
+    .hw-card-detail {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease;
+      opacity: 0;
+    }
+    .hw-card.active .hw-card-detail {
+      max-height: 360px;
+      opacity: 1;
+    }
+    .hw-card.active .hw-chevron {
+      transform: rotate(180deg);
+    }
+
+    /* Drag and Drop Styling */
+    .dnd-draggable {
+      cursor: grab;
+      user-select: none;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .dnd-draggable:active {
+      cursor: grabbing;
+    }
+    .dnd-draggable.selected-chip {
+      ring: 2px;
+      transform: scale(1.03);
+    }
+    .dnd-dropzone.drag-over {
+      border-color: #3b82f6 !important;
+      background-color: rgba(59, 130, 246, 0.12) !important;
+    }
+
+    /* Print Styles for LKPD & Evaluation Certificate */
+    @media print {
+      #network-bg-canvas, #sidebar-nav, #top-header, .no-print {
+        display: none !important;
+      }
+      main {
+        margin-left: 0 !important;
+        padding: 0 !important;
+      }
+      .glass-card {
+        background: #ffffff !important;
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+      }
+      body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased selection:bg-indigo-500 selection:text-white transition-colors duration-300">
+
+  <!-- Interactive Network Mesh Background Canvas -->
+  <canvas id="network-bg-canvas"></canvas>
+
+  <!-- Toast Notification Container (Replaces alert) -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm pointer-events-none no-print"></div>
+
+  <!-- Top Navigation & Reading Progress Bar -->
+  <header id="top-header" class="fixed top-0 left-0 right-0 z-40 glass-card border-b border-slate-200/80 dark:border-slate-800/80 transition-colors">
+    <!-- Reading Progress Bar -->
+    <div class="w-full h-1 bg-slate-200 dark:bg-slate-800">
+      <div id="reading-progress" class="h-full bg-gradient-to-r from-blue-600 via-indigo-500 to-cyan-400 w-0 transition-all duration-150"></div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <!-- Mobile Menu Button & Brand -->
+      <div class="flex items-center gap-3">
+        <button id="mobile-menu-btn" aria-label="Buka Daftar Isi" class="lg:hidden p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-blue-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-700 flex items-center justify-center text-white font-extrabold shadow-md shadow-blue-500/25">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"/></svg>
+          </div>
+          <div>
+            <div class="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">SMAN 1 Cibatu</div>
+            <div class="text-sm font-bold leading-tight truncate max-w-[180px] sm:max-w-xs">Informatika X • Pertemuan 1</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Controls: Mouse FX Toggle & Dark/Light Mode -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <span id="progress-badge" class="hidden md:inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-50 dark:bg-blue-950/70 text-blue-700 dark:text-blue-300 border border-blue-200/60 dark:border-blue-800/60">
+          Dibaca: 0%
+        </span>
+
+        <!-- Toggle Mouse Particle FX -->
+        <button id="toggle-fx-btn" title="Aktif/Nonaktifkan Efek Partikel Mouse" class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-indigo-50 dark:bg-indigo-950/80 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 hover:bg-indigo-100 dark:hover:bg-indigo-900 transition">
+          <span id="fx-dot" class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span class="hidden sm:inline">Efek Mouse:</span>
+          <span id="fx-status-text">ON</span>
+        </button>
+
+        <!-- Toggle Dark/Light Theme -->
+        <button id="theme-toggle-btn" aria-label="Ganti Tema Gelap/Terang" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-amber-300 transition">
+          <!-- Sun Icon (shown in dark mode) -->
+          <svg id="sun-icon" class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+          <!-- Moon Icon (shown in light mode) -->
+          <svg id="moon-icon" class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="sidebar-backdrop" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-40 hidden lg:hidden"></div>
+
+  <!-- Sidebar Table of Contents -->
+  <aside id="sidebar-nav" class="fixed top-16 left-0 bottom-0 w-72 z-40 glass-card border-r border-slate-200/80 dark:border-slate-800/80 transform -translate-x-full lg:translate-x-0 transition-transform duration-300 flex flex-col justify-between overflow-y-auto">
+    <div class="p-5">
+      <div class="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-3">Daftar Isi eBook</div>
+      <nav class="space-y-1.5" id="toc-links">
+        <a href="#cover" class="toc-item flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/60 transition">
+          <span class="w-6 h-6 rounded-lg bg-blue-600 text-white text-xs flex items-center justify-center font-bold">0</span>
+          Sampul & Identitas Modul
+        </a>
+        <a href="#bagian-1" class="toc-item flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70 transition">
+          <span class="w-6 h-6 rounded-lg bg-teal-500/15 text-teal-600 dark:text-teal-400 text-xs flex items-center justify-center font-bold">1</span>
+          Mindful Learning (Pemantik)
+        </a>
+        <a href="#bagian-2" class="toc-item flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70 transition">
+          <span class="w-6 h-6 rounded-lg bg-blue-500/15 text-blue-600 dark:text-blue-400 text-xs flex items-center justify-center font-bold">2</span>
+          Materi & Contoh Sederhana
+        </a>
+        <a href="#bagian-3" class="toc-item flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70 transition">
+          <span class="w-6 h-6 rounded-lg bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 text-xs flex items-center justify-center font-bold">3</span>
+          Simulasi Interaktif (Lab)
+        </a>
+        <a href="#bagian-4" class="toc-item flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70 transition">
+          <span class="w-6 h-6 rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-400 text-xs flex items-center justify-center font-bold">4</span>
+          LKPD Mandiri & Kelompok
+        </a>
+        <a href="#bagian-5" class="toc-item flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70 transition">
+          <span class="w-6 h-6 rounded-lg bg-rose-500/15 text-rose-600 dark:text-rose-400 text-xs flex items-center justify-center font-bold">5</span>
+          Evaluasi 20 Soal HOTS
+        </a>
+      </nav>
+
+      <!-- Deep Learning Pillars Mini Box -->
+      <div class="mt-6 p-4 rounded-2xl bg-gradient-to-br from-slate-100 to-blue-50/70 dark:from-slate-800/80 dark:to-indigo-950/50 border border-slate-200/70 dark:border-slate-700/60">
+        <div class="text-xs font-bold text-indigo-700 dark:text-indigo-300 mb-2 flex items-center gap-1.5">
+          <span>✨</span> Pilar Deep Learning
+        </div>
+        <ul class="space-y-1.5 text-xs text-slate-600 dark:text-slate-300">
+          <li><strong class="text-teal-600 dark:text-teal-400">Mindful:</strong> Berkesadaran & fokus</li>
+          <li><strong class="text-blue-600 dark:text-blue-400">Meaningful:</strong> Bermakna & kontekstual</li>
+          <li><strong class="text-amber-600 dark:text-amber-400">Joyful:</strong> Eksplorasi & simulasi seru</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Teacher Credit Footer -->
+    <div class="p-4 border-t border-slate-200/80 dark:border-slate-800/80 text-xs text-slate-500 dark:text-slate-400">
+      <div class="font-semibold text-slate-700 dark:text-slate-200">Penyusun Modul:</div>
+      <div>Elmeida Zia Zenobia, S.Kom.</div>
+      <div class="text-[11px] text-blue-600 dark:text-blue-400 mt-0.5">Guru Informatika • SMAN 1 Cibatu</div>
+    </div>
+  </aside>
+
+  <!-- Main Content Area -->
+  <main class="relative z-10 pt-24 pb-20 lg:pl-72 px-4 sm:px-8">
+    <div class="max-w-4xl mx-auto space-y-14">
+
+      <!-- ========================================================= -->
+      <!-- COVER & MODULE IDENTITY                                   -->
+      <!-- ========================================================= -->
+      <section id="cover" class="scroll-mt-24">
+        <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-blue-900 via-indigo-900 to-slate-900 text-white p-7 sm:p-11 shadow-2xl shadow-indigo-950/30 border border-indigo-500/30">
+          <!-- Decorative Grid Glow -->
+          <div class="absolute -top-24 -right-24 w-72 h-72 bg-cyan-400/20 rounded-full blur-3xl pointer-events-none"></div>
+          <div class="absolute -bottom-24 -left-24 w-72 h-72 bg-blue-500/25 rounded-full blur-3xl pointer-events-none"></div>
+
+          <div class="relative z-10">
+            <!-- School & Curriculum Badges -->
+            <div class="flex flex-wrap items-center gap-2.5 mb-6">
+              <span class="px-3.5 py-1.5 rounded-full text-xs font-bold tracking-wide bg-white/15 backdrop-blur-md border border-white/20 flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+                SMAN 1 CIBATU • PURWAKARTA
+              </span>
+              <span class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-cyan-500/20 text-cyan-200 border border-cyan-400/30">
+                Kurikulum Merdeka • Fase E (Kelas X)
+              </span>
+              <span class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-amber-500/20 text-amber-200 border border-amber-400/30">
+                Pertemuan 1
+              </span>
+            </div>
+
+            <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight mb-4">
+              Jaringan Komputer <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 to-blue-300">&amp; Internet</span>
+            </h1>
+            <p class="text-base sm:text-lg text-blue-100/90 max-w-2xl leading-relaxed mb-8">
+              Konsep Dasar Jaringan, Klasifikasi (PAN, LAN, MAN, WAN), Topologi Jaringan, Perangkat Keras, serta Mekanisme Pengiriman Paket Data dengan Pendekatan <em>Deep Learning</em>.
+            </p>
+
+            <!-- Identity Grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
+              <div class="p-4 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15">
+                <div class="text-xs text-cyan-300 font-semibold uppercase tracking-wider mb-1">Guru Pengampu</div>
+                <div class="font-bold text-sm sm:text-base">Elmeida Zia Zenobia, S.Kom.</div>
+              </div>
+              <div class="p-4 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15">
+                <div class="text-xs text-cyan-300 font-semibold uppercase tracking-wider mb-1">Mata Pelajaran</div>
+                <div class="font-bold text-sm sm:text-base">Informatika (Elemen JKI)</div>
+              </div>
+              <div class="p-4 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15">
+                <div class="text-xs text-cyan-300 font-semibold uppercase tracking-wider mb-1">Alokasi & Model</div>
+                <div class="font-bold text-sm sm:text-base">2 JP • Deep Learning</div>
+              </div>
+            </div>
+
+            <!-- CP & TP Accordion / Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="p-5 rounded-2xl bg-slate-950/50 border border-white/10">
+                <h2 class="text-sm font-bold text-cyan-300 uppercase tracking-wider mb-2 flex items-center gap-2">
+                  <span>🎯</span> Capaian Pembelajaran (CP)
+                </h2>
+                <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+                  Peserta didik mampu memahami konektivitas jaringan lokal, komunikasi data via ponsel, konektivitas internet melalui jaringan kabel dan nirkabel (bluetooth, wifi, internet), serta memahami enkripsi untuk memproteksi data pada saat melakukan penyambungan perangkat ke jaringan lokal maupun internet yang tersedia.
+                </p>
+              </div>
+              <div class="p-5 rounded-2xl bg-slate-950/50 border border-white/10">
+                <h2 class="text-sm font-bold text-amber-300 uppercase tracking-wider mb-2 flex items-center gap-2">
+                  <span>🚀</span> Tujuan Pembelajaran (TP) Pertemuan 1
+                </h2>
+                <ul class="text-xs sm:text-sm text-slate-200 space-y-1.5 list-disc list-inside">
+                  <li>Menjelaskan konsep dasar jaringan komputer &amp; internet dengan analogi nyata.</li>
+                  <li>Membedakan klasifikasi jaringan (PAN, LAN, MAN, WAN) &amp; topologi jaringan.</li>
+                  <li>Mengidentifikasi fungsi perangkat keras jaringan &amp; alur pengiriman paket data.</li>
+                  <li>Menganalisis studi kasus gangguan jaringan secara kolaboratif dan kritis.</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="mt-7 flex flex-wrap gap-3">
+              <a href="#bagian-1" class="px-6 py-3 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-bold text-sm shadow-lg shadow-cyan-500/25 transition flex items-center gap-2">
+                Mulai Belajar Sekarang
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+              </a>
+              <a href="#bagian-3" class="px-5 py-3 rounded-xl bg-white/15 hover:bg-white/25 text-white font-semibold text-sm border border-white/20 transition">
+                Langsung ke Simulator Lab
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- BAGIAN 1: PEMANTIK & MINDFUL LEARNING                     -->
+      <!-- ========================================================= -->
+      <section id="bagian-1" class="scroll-mt-24">
+        <div class="glass-card rounded-3xl p-6 sm:p-9 border border-slate-200/80 dark:border-slate-800/80 shadow-xl shadow-slate-200/40 dark:shadow-none">
+          <div class="flex items-center gap-3 mb-4">
+            <span class="px-3 py-1 rounded-full text-xs font-bold bg-teal-100 dark:bg-teal-950 text-teal-700 dark:text-teal-300 border border-teal-200 dark:border-teal-800">
+              Bagian 1 • Mindful Learning (Berkesadaran)
+            </span>
+          </div>
+
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mb-3">
+            Pernahkah Kamu Bertanya: Bagaimana Pesan WhatsApp Sampai dalam Sekejap?
+          </h2>
+          <p class="text-slate-600 dark:text-slate-300 leading-relaxed mb-6">
+            Tarik napas sejenak, amati ponsel pintar atau komputer di depanmu. Saat kamu menekan tombol <strong>"Kirim"</strong> pada pesan WhatsApp atau menggulir video TikTok di lingkungan <strong>SMAN 1 Cibatu</strong>, ribuan bit data melesat melewati udara dan kabel bawah laut dalam hitungan milidetik.
+          </p>
+
+          <!-- Context Scenario Box -->
+          <div class="p-5 rounded-2xl bg-gradient-to-r from-teal-50 to-cyan-50 dark:from-teal-950/50 dark:to-cyan-950/40 border border-teal-200/70 dark:border-teal-800/60 mb-6">
+            <h3 class="font-bold text-teal-900 dark:text-teal-200 mb-2 flex items-center gap-2">
+              <span>🤔</span> Pertanyaan Pemantik Reflektif:
+            </h3>
+            <ol class="list-decimal list-inside space-y-2 text-sm text-slate-700 dark:text-slate-300">
+              <li>Mengapa saat Wi-Fi sekolah penuh atau sinyal seluler lemah, video pembelajaran menjadi <em>buffering</em>, padahal teks WhatsApp tetap terkirim?</li>
+              <li>Bagaimana komputer di Lab Informatika SMAN 1 Cibatu tahu persis bahwa file yang kamu kirim ditujukan ke komputer guru, bukan ke komputer teman di sebelahmu?</li>
+            </ol>
+          </div>
+
+          <!-- Interactive Reflection Box -->
+          <div class="space-y-3">
+            <label for="mindful-reflection" class="block text-sm font-bold text-slate-800 dark:text-slate-200">
+              ✍️ Tuliskan Prediksi &amp; Pemahaman Awalmu (Otomatis Tersimpan di Browser):
+            </label>
+            <textarea id="mindful-reflection" rows="3" placeholder="Menurut saya, pesan bisa sampai ke tujuan yang tepat karena setiap perangkat memiliki..." class="w-full rounded-2xl p-4 text-sm bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none transition"></textarea>
+            <div class="flex items-center justify-between">
+              <span id="reflection-status" class="text-xs text-slate-500 dark:text-slate-400">Belum ada catatan tersimpan.</span>
+              <button id="save-reflection-btn" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold transition shadow-sm">
+                Simpan Refleksi Awal
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- BAGIAN 2: MATERI DETAIL & CONTOH SEDERHANA                -->
+      <!-- ========================================================= -->
+      <section id="bagian-2" class="scroll-mt-24 space-y-8">
+        <div class="glass-card rounded-3xl p-6 sm:p-9 border border-slate-200/80 dark:border-slate-800/80 shadow-xl shadow-slate-200/40 dark:shadow-none">
+          <div class="flex items-center gap-3 mb-4">
+            <span class="px-3 py-1 rounded-full text-xs font-bold bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
+              Bagian 2 • Meaningful Learning (Bermakna &amp; Kontekstual)
+            </span>
+          </div>
+
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mb-4">
+            Konsep Dasar Jaringan Komputer &amp; Internet
+          </h2>
+
+          <p class="text-slate-600 dark:text-slate-300 leading-relaxed mb-5">
+            <strong>Jaringan Komputer</strong> adalah sekumpulan dua atau lebih perangkat komputasi (komputer, laptop, smartphone, printer, server) yang saling terhubung melalui media transmisi (kabel maupun nirkabel/wireless) untuk <strong>berbagi data, informasi, dan sumber daya</strong> (<em>resource sharing</em>). Sementara itu, <strong>Internet</strong> (<em>Interconnected Network</em>) adalah jaringan raksasa berskala global yang menghubungkan jutaan jaringan komputer di seluruh dunia menggunakan protokol standar <strong>TCP/IP</strong>.
+          </p>
+
+          <!-- Analogi Sederhana Card -->
+          <div class="p-5 rounded-2xl bg-blue-50/90 dark:bg-blue-950/40 border-l-4 border-blue-600 mb-8">
+            <div class="font-bold text-blue-900 dark:text-blue-200 text-base mb-1.5 flex items-center gap-2">
+              <span>🚚</span> Analogi Sederhana: Sistem Jalan Raya &amp; Jasa Ekspedisi Paket
+            </div>
+            <p class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+              Bayangkan jaringan komputer seperti <strong>sistem jalan raya dan layanan kurir</strong>:
+              <br>• <strong>Perangkat (PC/HP)</strong> = Rumah pengirim dan rumah penerima.
+              <br>• <strong>Kabel / Gelombang Wi-Fi</strong> = Jalan gang, jalan raya kecamatan Cibatu, hingga jalan tol antarprovinsi.
+              <br>• <strong>Data yang dikirim</strong> = Barang yang dipecah ke dalam beberapa kardus kecil (<em>Packet Switching</em>) agar mudah diangkut.
+              <br>• <strong>Router</strong> = Kantor sortir ekspedisi yang menentukan rute tercepat agar paket tidak nyasar!
+            </p>
+          </div>
+
+          <!-- Sub-bab 2.1: Klasifikasi Jaringan -->
+          <h3 class="text-xl font-bold text-slate-900 dark:text-white mb-3 flex items-center gap-2">
+            <span class="w-7 h-7 rounded-lg bg-blue-600 text-white text-xs flex items-center justify-center">2.1</span>
+            Klasifikasi Jaringan Berdasarkan Jangkauan Geografis
+          </h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-9">
+            <div class="p-5 rounded-2xl bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 hover:border-blue-400 transition">
+              <div class="flex items-center justify-between mb-2">
+                <span class="px-2.5 py-1 rounded-lg bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 font-bold text-xs">PAN</span>
+                <span class="text-xs text-slate-400 font-mono">Jangkauan: 1 – 10 meter</span>
+              </div>
+              <h4 class="font-bold text-base mb-1">Personal Area Network</h4>
+              <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mb-2">Jaringan skala pribadi untuk menghubungkan perangkat milik satu orang.</p>
+              <div class="text-xs bg-slate-100 dark:bg-slate-800 p-2.5 rounded-xl text-slate-700 dark:text-slate-300">
+                <strong>Contoh Nyata:</strong> Koneksi Bluetooth dari HP ke TWS/Smartwatch, atau USB Tethering HP ke laptopmu.
+              </div>
+            </div>
+
+            <div class="p-5 rounded-2xl bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 hover:border-blue-400 transition">
+              <div class="flex items-center justify-between mb-2">
+                <span class="px-2.5 py-1 rounded-lg bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300 font-bold text-xs">LAN</span>
+                <span class="text-xs text-slate-400 font-mono">Jangkauan: 10 m – 1 km</span>
+              </div>
+              <h4 class="font-bold text-base mb-1">Local Area Network</h4>
+              <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mb-2">Jaringan lokal dalam satu ruangan, gedung, atau lingkungan sekolah/kantor.</p>
+              <div class="text-xs bg-slate-100 dark:bg-slate-800 p-2.5 rounded-xl text-slate-700 dark:text-slate-300">
+                <strong>Contoh Nyata:</strong> 36 unit komputer di <strong>Lab Komputer SMAN 1 Cibatu</strong> yang terhubung ke satu Switch &amp; Server lokal.
+              </div>
+            </div>
+
+            <div class="p-5 rounded-2xl bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 hover:border-blue-400 transition">
+              <div class="flex items-center justify-between mb-2">
+                <span class="px-2.5 py-1 rounded-lg bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-xs">MAN</span>
+                <span class="text-xs text-slate-400 font-mono">Jangkauan: 10 – 50 km</span>
+              </div>
+              <h4 class="font-bold text-base mb-1">Metropolitan Area Network</h4>
+              <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mb-2">Gabungan beberapa LAN yang mencakup wilayah satu kota atau kabupaten.</p>
+              <div class="text-xs bg-slate-100 dark:bg-slate-800 p-2.5 rounded-xl text-slate-700 dark:text-slate-300">
+                <strong>Contoh Nyata:</strong> Jaringan intranet antar kantor dinas pemerintahan di wilayah Kabupaten Purwakarta.
+              </div>
+            </div>
+
+            <div class="p-5 rounded-2xl bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 hover:border-blue-400 transition">
+              <div class="flex items-center justify-between mb-2">
+                <span class="px-2.5 py-1 rounded-lg bg-purple-100 dark:bg-purple-950 text-purple-700 dark:text-purple-300 font-bold text-xs">WAN</span>
+                <span class="text-xs text-slate-400 font-mono">Jangkauan: Antarnegara/Benua</span>
+              </div>
+              <h4 class="font-bold text-base mb-1">Wide Area Network</h4>
+              <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mb-2">Jaringan berskala luas lintas pulau/negara menggunakan kabel fiber optik bawah laut &amp; satelit.</p>
+              <div class="text-xs bg-slate-100 dark:bg-slate-800 p-2.5 rounded-xl text-slate-700 dark:text-slate-300">
+                <strong>Contoh Nyata:</strong> Jaringan perbankan internasional dan infrastruktur global Internet.
+              </div>
+            </div>
+          </div>
+
+          <!-- Sub-bab 2.2: Topologi Jaringan Interaktif -->
+          <h3 class="text-xl font-bold text-slate-900 dark:text-white mb-2 flex items-center gap-2">
+            <span class="w-7 h-7 rounded-lg bg-blue-600 text-white text-xs flex items-center justify-center">2.2</span>
+            Topologi Jaringan (Klik Tab untuk Melihat Diagram &amp; Analisis)
+          </h3>
+          <p class="text-sm text-slate-600 dark:text-slate-300 mb-4">
+            <strong>Topologi jaringan</strong> adalah tata letak fisik maupun logis bagaimana perangkat-perangkat dalam jaringan saling dihubungkan.
+          </p>
+
+          <!-- Topology Interactive Tabs -->
+          <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden mb-9">
+            <div class="flex flex-wrap border-b border-slate-200 dark:border-slate-800 bg-slate-100/80 dark:bg-slate-950/70 p-1.5 gap-1.5" id="topo-tabs">
+              <button data-topo="star" class="topo-tab-btn flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-blue-600 text-white shadow-sm transition">Topologi Star ⭐</button>
+              <button data-topo="bus" class="topo-tab-btn flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300 hover:bg-white/60 dark:hover:bg-slate-800 transition">Topologi Bus 🚌</button>
+              <button data-topo="ring" class="topo-tab-btn flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300 hover:bg-white/60 dark:hover:bg-slate-800 transition">Topologi Ring 🔄</button>
+              <button data-topo="mesh" class="topo-tab-btn flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300 hover:bg-white/60 dark:hover:bg-slate-800 transition">Topologi Mesh 🕸️</button>
+            </div>
+
+            <div class="p-5 sm:p-6 grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+              <!-- SVG Diagram Container -->
+              <div class="md:col-span-5 flex items-center justify-center p-4 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800 min-h-[220px]" id="topo-svg-box">
+                <!-- Populated dynamically via JS -->
+              </div>
+              <!-- Topology Details -->
+              <div class="md:col-span-7 space-y-3" id="topo-info-box">
+                <!-- Populated dynamically via JS -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Sub-bab 2.3: Perangkat Keras Jaringan (Expandable Cards) -->
+          <h3 class="text-xl font-bold text-slate-900 dark:text-white mb-2 flex items-center gap-2">
+            <span class="w-7 h-7 rounded-lg bg-blue-600 text-white text-xs flex items-center justify-center">2.3</span>
+            Perangkat Keras Jaringan (Klik Kartu untuk Detail &amp; Kasus Nyata)
+          </h3>
+          <p class="text-sm text-slate-600 dark:text-slate-300 mb-4">
+            Klik masing-masing kartu perangkat di bawah ini untuk membedah cara kerja dan contoh penggunaannya di sekolah maupun di rumah.
+          </p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-9" id="hardware-cards-container">
+            <!-- Router -->
+            <div class="hw-card cursor-pointer rounded-2xl p-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-indigo-400 transition shadow-xs" onclick="toggleHwCard(this)">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                  <div class="w-10 h-10 rounded-xl bg-indigo-100 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-bold text-lg">🧭</div>
+                  <div>
+                    <h4 class="font-bold text-base">Router</h4>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Penghubung Antar Jaringan &amp; Penentu Rute</p>
+                  </div>
+                </div>
+                <svg class="hw-chevron w-5 h-5 text-slate-400 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+              </div>
+              <div class="hw-card-detail">
+                <div class="pt-4 mt-3 border-t border-slate-100 dark:border-slate-800 text-xs sm:text-sm text-slate-600 dark:text-slate-300 space-y-2">
+                  <p><strong>Fungsi Utama:</strong> Menghubungkan dua atau lebih jaringan yang berbeda (misal jaringan LAN sekolah ke jaringan WAN Internet) dan memilih jalur terbaik (<em>routing</em>) berdasarkan <strong>IP Address</strong>.</p>
+                  <p class="p-2.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-900 dark:text-indigo-200 text-xs">
+                    <strong>Kasus Nyata:</strong> Router utama di ruang server SMAN 1 Cibatu membagi koneksi internet dari ISP (Telkom/Icon+) ke seluruh ruang kelas dan lab.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Switch -->
+            <div class="hw-card cursor-pointer rounded-2xl p-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-blue-400 transition shadow-xs" onclick="toggleHwCard(this)">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                  <div class="w-10 h-10 rounded-xl bg-blue-100 dark:bg-blue-950 text-blue-600 dark:text-blue-400 flex items-center justify-center font-bold text-lg">🔀</div>
+                  <div>
+                    <h4 class="font-bold text-base">Switch</h4>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Konsentrator Cerdas Jaringan Lokal (LAN)</p>
+                  </div>
+                </div>
+                <svg class="hw-chevron w-5 h-5 text-slate-400 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+              </div>
+              <div class="hw-card-detail">
+                <div class="pt-4 mt-3 border-t border-slate-100 dark:border-slate-800 text-xs sm:text-sm text-slate-600 dark:text-slate-300 space-y-2">
+                  <p><strong>Fungsi Utama:</strong> Menghubungkan banyak perangkat dalam satu LAN menggunakan kabel LAN (UTP). Switch bekerja cerdas mengenali <strong>MAC Address</strong> sehingga paket data hanya dikirim ke port tujuan (tidak disebar ke semua komputer seperti Hub).</p>
+                  <p class="p-2.5 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-blue-900 dark:text-blue-200 text-xs">
+                    <strong>Kasus Nyata:</strong> Switch 48-port di rak dinding Lab Komputer menghubungkan PC-01 sampai PC-36 secara stabil tanpa tabrakan data (<em>collision</em>).
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Access Point -->
+            <div class="hw-card cursor-pointer rounded-2xl p-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-cyan-400 transition shadow-xs" onclick="toggleHwCard(this)">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                  <div class="w-10 h-10 rounded-xl bg-cyan-100 dark:bg-cyan-950 text-cyan-600 dark:text-cyan-400 flex items-center justify-center font-bold text-lg">📡</div>
+                  <div>
+                    <h4 class="font-bold text-base">Wireless Access Point (WAP)</h4>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Pemancar Sinyal Wi-Fi Nirkabel</p>
+                  </div>
+                </div>
+                <svg class="hw-chevron w-5 h-5 text-slate-400 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+              </div>
+              <div class="hw-card-detail">
+                <div class="pt-4 mt-3 border-t border-slate-100 dark:border-slate-800 text-xs sm:text-sm text-slate-600 dark:text-slate-300 space-y-2">
+                  <p><strong>Fungsi Utama:</strong> Mengubah sinyal dari jaringan kabel LAN menjadi gelombang radio nirkabel (Wi-Fi) agar laptop dan smartphone dapat terhubung tanpa kabel.</p>
+                  <p class="p-2.5 rounded-xl bg-cyan-50 dark:bg-cyan-950/60 text-cyan-900 dark:text-cyan-200 text-xs">
+                    <strong>Kasus Nyata:</strong> Perangkat berbentuk piringan putih di plafon koridor kelas atau perpustakaan SMAN 1 Cibatu yang memancarkan SSID Wi-Fi sekolah.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Kabel UTP & Fiber Optik -->
+            <div class="hw-card cursor-pointer rounded-2xl p-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-amber-400 transition shadow-xs" onclick="toggleHwCard(this)">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                  <div class="w-10 h-10 rounded-xl bg-amber-100 dark:bg-amber-950 text-amber-600 dark:text-amber-400 flex items-center justify-center font-bold text-lg">🔌</div>
+                  <div>
+                    <h4 class="font-bold text-base">Modem, Kabel UTP &amp; Fiber Optik</h4>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Media Transmisi &amp; Modulator Sinyal</p>
+                  </div>
+                </div>
+                <svg class="hw-chevron w-5 h-5 text-slate-400 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+              </div>
+              <div class="hw-card-detail">
+                <div class="pt-4 mt-3 border-t border-slate-100 dark:border-slate-800 text-xs sm:text-sm text-slate-600 dark:text-slate-300 space-y-2">
+                  <p><strong>Modem (Modulator-Demodulator):</strong> Mengubah sinyal digital komputer menjadi sinyal analog/optik dari ISP dan sebaliknya.<br>
+                  <strong>UTP (RJ-45):</strong> Kabel tembaga untuk jarak &le; 100 m di dalam ruangan.<br>
+                  <strong>Fiber Optik:</strong> Serat kaca super cepat memakai pulsa cahaya, tahan gangguan elektromagnetik untuk jarak jauh.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sub-bab 2.4: Cara Kerja Pengiriman Data (IP, DNS, Packet Switching) -->
+          <h3 class="text-xl font-bold text-slate-900 dark:text-white mb-3 flex items-center gap-2">
+            <span class="w-7 h-7 rounded-lg bg-blue-600 text-white text-xs flex items-center justify-center">2.4</span>
+            Cara Kerja Pengiriman Data: IP Address, DNS &amp; Packet Switching
+          </h3>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="p-4 rounded-2xl bg-slate-100/80 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+              <div class="text-xs font-bold text-blue-600 dark:text-blue-400 uppercase mb-1">1. IP Address</div>
+              <h4 class="font-bold text-sm mb-1.5">Analogi: Alamat Lengkap Rumah</h4>
+              <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                Setiap perangkat di jaringan wajib memiliki identitas unik berupa angka, misalnya <code class="font-mono bg-white dark:bg-slate-800 px-1.5 py-0.5 rounded">192.168.1.15</code> (IPv4), agar paket data tidak salah kirim ke perangkat lain.
+              </p>
+            </div>
+            <div class="p-4 rounded-2xl bg-slate-100/80 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+              <div class="text-xs font-bold text-indigo-600 dark:text-indigo-400 uppercase mb-1">2. DNS (Domain Name System)</div>
+              <h4 class="font-bold text-sm mb-1.5">Analogi: Buku Kontak di HP</h4>
+              <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                Manusia sulit menghafal angka IP seperti <code class="font-mono bg-white dark:bg-slate-800 px-1.5 py-0.5 rounded">142.250.190.46</code>. DNS menerjemahkan nama domain ramah manusia (<code class="font-mono">google.com</code>) menjadi IP Address secara otomatis.
+              </p>
+            </div>
+            <div class="p-4 rounded-2xl bg-slate-100/80 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+              <div class="text-xs font-bold text-emerald-600 dark:text-emerald-400 uppercase mb-1">3. Packet Switching</div>
+              <h4 class="font-bold text-sm mb-1.5">Analogi: Puzzle Bernomor Urut</h4>
+              <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                File besar (misal foto 5 MB) dipecah menjadi ribuan paket kecil berlabel nomor urut, dikirim melewati jalur tercepat, lalu disusun kembali utuh di perangkat penerima.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- BAGIAN 3: SIMULASI INTERAKTIF (JOYFUL LEARNING)           -->
+      <!-- ========================================================= -->
+      <section id="bagian-3" class="scroll-mt-24 space-y-8">
+        <div class="glass-card rounded-3xl p-6 sm:p-9 border border-indigo-200/80 dark:border-indigo-900/70 shadow-xl shadow-indigo-500/5">
+          <div class="flex items-center gap-3 mb-4">
+            <span class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">
+              Bagian 3 • Joyful &amp; Experiential Learning (Simulasi Lab)
+            </span>
+          </div>
+
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mb-2">
+            Lab 1: Simulator Pengiriman Paket Data (Packet Tracer Mini)
+          </h2>
+          <p class="text-sm text-slate-600 dark:text-slate-300 mb-6">
+            Pilih perangkat pengirim di <strong>SMAN 1 Cibatu</strong>, tentukan tujuan pengiriman, lalu jalankan simulasi untuk mengamati bagaimana DNS, Switch, dan Router memproses paket datamu!
+          </p>
+
+          <!-- Packet Simulator Controls -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-5">
+            <div>
+              <label for="sim-source" class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">1. Perangkat Pengirim</label>
+              <select id="sim-source" class="w-full rounded-xl px-3.5 py-2.5 text-sm font-semibold bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 outline-none focus:ring-2 focus:ring-indigo-500">
+                <option value="PC-07 Lab SMAN 1 Cibatu (192.168.10.7)">PC-07 Lab Komputer (Kabel LAN)</option>
+                <option value="HP Siswa X.2 Wi-Fi Sekolah (192.168.20.45)">Smartphone Siswa (Wi-Fi AP)</option>
+                <option value="Laptop Bu Elmeida (192.168.10.2)">Laptop Guru Ruang Guru (Wi-Fi)</option>
+              </select>
+            </div>
+            <div>
+              <label for="sim-dest" class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">2. Tujuan Pengiriman</label>
+              <select id="sim-dest" class="w-full rounded-xl px-3.5 py-2.5 text-sm font-semibold bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 outline-none focus:ring-2 focus:ring-indigo-500">
+                <option value="Server Google (142.250.190.46)">Akses google.com (Internet WAN)</option>
+                <option value="Server E-Learning SMAN 1 Cibatu (192.168.10.100)">Upload Tugas ke Server Lokal (LAN)</option>
+                <option value="Server WhatsApp Meta (157.240.24.53)">Kirim Pesan WhatsApp (Internet WAN)</option>
+              </select>
+            </div>
+            <div class="flex items-end">
+              <button id="run-packet-sim-btn" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold text-sm shadow-lg shadow-indigo-500/25 transition flex items-center justify-center gap-2">
+                <span>🚀</span> Kirim Paket Data
+              </button>
+            </div>
+          </div>
+
+          <!-- Visual Canvas / Stage for Packet Animation -->
+          <div class="rounded-2xl bg-slate-900 text-white p-5 sm:p-6 border border-slate-800 mb-4 relative overflow-hidden">
+            <div class="flex items-center justify-between text-xs text-slate-400 mb-6">
+              <span class="font-mono flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-400"></span> SIMULASI JARINGAN AKTIF</span>
+              <span id="sim-status-label" class="px-2.5 py-1 rounded-md bg-slate-800 text-cyan-300 font-mono">Siap Mengirim</span>
+            </div>
+
+            <!-- Network Nodes Row -->
+            <div class="relative flex items-center justify-between gap-2 py-4 px-2 sm:px-6">
+              <!-- Connecting Line -->
+              <div class="absolute left-10 right-10 top-1/2 -translate-y-1/2 h-1 bg-slate-700 rounded-full z-0">
+                <div id="sim-line-progress" class="h-full bg-gradient-to-r from-cyan-400 to-indigo-400 w-0 rounded-full transition-all duration-500"></div>
+              </div>
+
+              <!-- Animated Data Packet -->
+              <div id="sim-packet-dot" class="hidden absolute top-1/2 -translate-y-1/2 -translate-x-1/2 z-20 px-2.5 py-1 rounded-full bg-amber-400 text-slate-950 font-mono font-extrabold text-[10px] shadow-lg shadow-amber-400/50 transition-all duration-700" style="left: 8%;">
+                📦 DATA
+              </div>
+
+              <!-- Node 1: Sender -->
+              <div id="node-1" class="relative z-10 flex flex-col items-center text-center w-24">
+                <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-slate-800 border-2 border-slate-600 flex items-center justify-center text-xl sm:text-2xl transition-all duration-300">💻</div>
+                <span class="text-[11px] font-bold mt-2 text-slate-200">Pengirim</span>
+                <span class="text-[9px] text-slate-400 font-mono">Client</span>
+              </div>
+
+              <!-- Node 2: Switch / AP -->
+              <div id="node-2" class="relative z-10 flex flex-col items-center text-center w-24">
+                <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-slate-800 border-2 border-slate-600 flex items-center justify-center text-xl sm:text-2xl transition-all duration-300">🔀</div>
+                <span class="text-[11px] font-bold mt-2 text-slate-200">Switch / AP</span>
+                <span class="text-[9px] text-slate-400 font-mono">LAN Sekolah</span>
+              </div>
+
+              <!-- Node 3: Router & DNS -->
+              <div id="node-3" class="relative z-10 flex flex-col items-center text-center w-24">
+                <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-slate-800 border-2 border-slate-600 flex items-center justify-center text-xl sm:text-2xl transition-all duration-300">🧭</div>
+                <span class="text-[11px] font-bold mt-2 text-slate-200">Router + DNS</span>
+                <span class="text-[9px] text-slate-400 font-mono">Gateway</span>
+              </div>
+
+              <!-- Node 4: Destination Server -->
+              <div id="node-4" class="relative z-10 flex flex-col items-center text-center w-24">
+                <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-slate-800 border-2 border-slate-600 flex items-center justify-center text-xl sm:text-2xl transition-all duration-300">🌐</div>
+                <span class="text-[11px] font-bold mt-2 text-slate-200">Server Tujuan</span>
+                <span class="text-[9px] text-slate-400 font-mono">Destination</span>
+              </div>
+            </div>
+
+            <!-- Live Terminal Log -->
+            <div class="mt-4 rounded-xl bg-slate-950/90 border border-slate-800 p-3.5 font-mono text-xs text-emerald-400 max-h-40 overflow-y-auto space-y-1" id="sim-terminal-log">
+              <div class="text-slate-500">// Klik tombol "Kirim Paket Data" untuk melihat proses enkapsulasi, DNS lookup, dan routing...</div>
+            </div>
+          </div>
+
+          <!-- Lab 2: Simulator Troubleshooting Kabel Putus -->
+          <div class="pt-6 border-t border-slate-200/80 dark:border-slate-800">
+            <h3 class="text-xl font-extrabold text-slate-900 dark:text-white mb-2">
+              Lab 2: Uji Ketahanan Topologi (Simulasi Kabel Terputus)
+            </h3>
+            <p class="text-sm text-slate-600 dark:text-slate-300 mb-4">
+              Apa yang terjadi jika seekor tikus menggigit satu kabel utama hingga putus? Klik tombol simulasi di bawah untuk membandingkan dampaknya pada <strong>Topologi Bus</strong> vs <strong>Topologi Star</strong>!
+            </p>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <!-- Bus Fault Test -->
+              <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                <div class="flex items-center justify-between mb-3">
+                  <span class="font-bold text-sm">Topologi Bus (Kabel Tunggal)</span>
+                  <button id="toggle-bus-fault" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300 hover:bg-rose-200 transition">
+                    ✂️ Putuskan Kabel Utama
+                  </button>
+                </div>
+                <div id="bus-fault-visual" class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-center">
+                  <div class="flex justify-around text-xs font-bold mb-2">
+                    <span class="px-2 py-1 rounded bg-emerald-500/20 text-emerald-600 dark:text-emerald-400">PC-1: ONLINE</span>
+                    <span class="px-2 py-1 rounded bg-emerald-500/20 text-emerald-600 dark:text-emerald-400">PC-2: ONLINE</span>
+                    <span class="px-2 py-1 rounded bg-emerald-500/20 text-emerald-600 dark:text-emerald-400">PC-3: ONLINE</span>
+                  </div>
+                  <div id="bus-cable-bar" class="h-2.5 w-full rounded-full bg-emerald-500 transition-all"></div>
+                  <p id="bus-fault-desc" class="text-xs text-slate-600 dark:text-slate-400 mt-2.5">
+                    Status Normal: Semua komputer terhubung ke satu kabel backbone utama.
+                  </p>
+                </div>
+              </div>
+
+              <!-- Star Fault Test -->
+              <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                <div class="flex items-center justify-between mb-3">
+                  <span class="font-bold text-sm">Topologi Star (Switch Pusat)</span>
+                  <button id="toggle-star-fault" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-300 hover:bg-amber-200 transition">
+                    ✂️ Putuskan Kabel PC-2
+                  </button>
+                </div>
+                <div id="star-fault-visual" class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-center">
+                  <div class="flex justify-around text-xs font-bold mb-2">
+                    <span id="star-pc1" class="px-2 py-1 rounded bg-emerald-500/20 text-emerald-600 dark:text-emerald-400">PC-1: ONLINE</span>
+                    <span id="star-pc2" class="px-2 py-1 rounded bg-emerald-500/20 text-emerald-600 dark:text-emerald-400">PC-2: ONLINE</span>
+                    <span id="star-pc3" class="px-2 py-1 rounded bg-emerald-500/20 text-emerald-600 dark:text-emerald-400">PC-3: ONLINE</span>
+                  </div>
+                  <div class="inline-block px-3 py-1 rounded-lg bg-blue-600 text-white text-xs font-bold">Switch Pusat: AKTIF</div>
+                  <p id="star-fault-desc" class="text-xs text-slate-600 dark:text-slate-400 mt-2.5">
+                    Status Normal: Setiap komputer memiliki jalur kabel khusus langsung ke Switch.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- BAGIAN 4: LEMBAR DISKUSI MANDIRI & KELOMPOK (LKPD)        -->
+      <!-- ========================================================= -->
+      <section id="bagian-4" class="scroll-mt-24">
+        <div class="glass-card rounded-3xl p-6 sm:p-9 border border-amber-200/80 dark:border-amber-900/60 shadow-xl shadow-slate-200/40 dark:shadow-none">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <span class="px-3 py-1 rounded-full text-xs font-bold bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
+              Bagian 4 • LKPD Interaktif (Mandiri &amp; Kolaborasi Kelompok)
+            </span>
+            <div class="flex gap-2 no-print">
+              <button id="save-lkpd-btn" class="px-3.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition shadow-xs">
+                💾 Simpan Draft
+              </button>
+              <button onclick="window.print()" class="px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold transition shadow-xs">
+                🖨️ Cetak / PDF LKPD
+              </button>
+            </div>
+          </div>
+
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mb-2">
+            Lembar Kerja Peserta Didik (LKPD) Informatika
+          </h2>
+          <p class="text-sm text-slate-600 dark:text-slate-300 mb-6">
+            Lengkapi identitas diri/kelompokmu, kerjakan studi kasus analisis mandiri dan proyek perancangan jaringan SMAN 1 Cibatu, lalu simpan atau cetak untuk dikumpulkan kepada <strong>Ibu Elmeida Zia Zenobia, S.Kom.</strong>
+          </p>
+
+          <!-- Identitas LKPD -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 p-4 rounded-2xl bg-slate-100/80 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 mb-6">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1">Nama Siswa / Ketua Kelompok</label>
+              <input type="text" id="lkpd-nama" placeholder="Contoh: Raka Pratama" class="w-full rounded-xl px-3 py-2 text-sm bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 outline-none focus:ring-2 focus:ring-amber-500">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1">Kelas</label>
+              <input type="text" id="lkpd-kelas" placeholder="Contoh: X.3" class="w-full rounded-xl px-3 py-2 text-sm bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 outline-none focus:ring-2 focus:ring-amber-500">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1">Anggota Kelompok (Jika Kelompok)</label>
+              <input type="text" id="lkpd-anggota" placeholder="Nama anggota 2, 3, 4..." class="w-full rounded-xl px-3 py-2 text-sm bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 outline-none focus:ring-2 focus:ring-amber-500">
+            </div>
+          </div>
+
+          <!-- Aktivitas A: Diskusi Mandiri -->
+          <div class="space-y-4 mb-8">
+            <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+              <div class="inline-block px-2.5 py-1 rounded-lg bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300 text-xs font-bold mb-2">
+                Aktivitas A • Studi Kasus Mandiri (15 Menit)
+              </div>
+              <h3 class="font-bold text-base mb-2">Audit Koneksi Jaringan di Rumah &amp; Lingkungan Sekitar</h3>
+              <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mb-3 leading-relaxed">
+                Amati cara kamu terhubung ke internet saat berada di rumah (misal menggunakan Wi-Fi router rumah atau paket data seluler yang di-tethering ke laptop). Identifikasi: (1) Jenis jaringan apa saja yang terbentuk (PAN/LAN/WAN)? (2) Mengapa posisi penempatan router Wi-Fi di balik tembok tebal sering membuat sinyal melemah?
+              </p>
+              <textarea id="lkpd-jawab-mandiri" rows="4" placeholder="Tuliskan hasil analisis mandirimu di sini..." class="w-full rounded-xl p-3.5 text-sm bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+            </div>
+
+            <!-- Aktivitas B: Proyek Kelompok -->
+            <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+              <div class="inline-block px-2.5 py-1 rounded-lg bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 text-xs font-bold mb-2">
+                Aktivitas B • Proyek Kolaborasi Kelompok (25 Menit)
+              </div>
+              <h3 class="font-bold text-base mb-2">Merancang Solusi Jaringan Area Perpustakaan &amp; Taman Baca SMAN 1 Cibatu</h3>
+              <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mb-3 leading-relaxed">
+                <strong>Skenario Masalah:</strong> Pihak sekolah ingin menyediakan akses internet cepat untuk 40 siswa yang belajar di Perpustakaan dan Taman Baca SMAN 1 Cibatu (berjarak 80 meter dari Ruang Server utama). Diskusikan bersama kelompokmu:
+                <br>1. Jenis kabel penghubung apa yang paling tepat dari Ruang Server ke Perpustakaan? Jelaskan alasannya!
+                <br>2. Perangkat keras apa saja yang wajib dipasang di dalam Perpustakaan agar PC meja dan laptop siswa bisa terkoneksi?
+                <br>3. Topologi apa yang paling ideal diterapkan dan mengapa?
+              </p>
+              <textarea id="lkpd-jawab-kelompok" rows="5" placeholder="Tuliskan rancangan arsitektur jaringan kelompokmu di sini..." class="w-full rounded-xl p-3.5 text-sm bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 outline-none focus:ring-2 focus:ring-amber-500"></textarea>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- BAGIAN 5: EVALUASI 20 SOAL INTERAKTIF + ANALISIS KOGNITIF  -->
+      <!-- ========================================================= -->
+      <section id="bagian-5" class="scroll-mt-24">
+        <div class="glass-card rounded-3xl p-6 sm:p-9 border border-rose-200/80 dark:border-rose-900/60 shadow-xl shadow-slate-200/40 dark:shadow-none">
+          <div class="flex items-center gap-3 mb-4">
+            <span class="px-3 py-1 rounded-full text-xs font-bold bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800">
+              Bagian 5 • Asesmen Formatif &amp; Evaluasi Deep Learning
+            </span>
+          </div>
+
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mb-2">
+            Evaluasi Pemahaman: 20 Soal Interaktif Bervariasi
+          </h2>
+          <p class="text-sm text-slate-600 dark:text-slate-300 mb-6">
+            Sebelum mengerjakan soal, pelajari terlebih dahulu <strong>Analisis Kisi-Kisi &amp; Pemetaan Level Kognitif (Taksonomi Bloom C1–C5)</strong> di bawah ini agar kamu memahami kompetensi yang diukur.
+          </p>
+
+          <!-- Analisis Kisi-Kisi Sebelum Membuat Soal -->
+          <div class="mb-8 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
+            <div class="px-5 py-3.5 bg-slate-100 dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+              <h3 class="font-bold text-sm text-slate-800 dark:text-slate-200 flex items-center gap-2">
+                <span>📊</span> Analisis Kisi-Kisi &amp; Distribusi Kognitif Soal (20 Butir)
+              </h3>
+              <span class="text-xs font-mono text-blue-600 dark:text-blue-400">KKTP: &ge; 75</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs">
+                <thead class="bg-slate-50 dark:bg-slate-900/80 text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
+                  <tr>
+                    <th class="py-2.5 px-4">No. Soal</th>
+                    <th class="py-2.5 px-4">Tipe Interaksi</th>
+                    <th class="py-2.5 px-4">Indikator Materi</th>
+                    <th class="py-2.5 px-4">Level Kognitif</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 dark:divide-slate-800 text-slate-700 dark:text-slate-300">
+                  <tr>
+                    <td class="py-2.5 px-4 font-bold">1 – 8</td>
+                    <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300 font-semibold">Single Choice</span></td>
+                    <td class="py-2.5 px-4">Konsep dasar jaringan, PAN/LAN/MAN/WAN, IP Address, DNS, &amp; media transmisi</td>
+                    <td class="py-2.5 px-4 font-mono">C1 – C3 (Mengingat–Menerapkan)</td>
+                  </tr>
+                  <tr>
+                    <td class="py-2.5 px-4 font-bold">9 – 13</td>
+                    <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-semibold">Multiple Choice</span></td>
+                    <td class="py-2.5 px-4">Analisis multi-faktor keunggulan topologi, karakteristik perangkat &amp; packet switching</td>
+                    <td class="py-2.5 px-4 font-mono">C4 (Menganalisis / HOTS)</td>
+                  </tr>
+                  <tr>
+                    <td class="py-2.5 px-4 font-bold">14 – 17</td>
+                    <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 font-semibold">True or False</span></td>
+                    <td class="py-2.5 px-4">Verifikasi pernyataan kritis troubleshooting jaringan sekolah &amp; fungsi Switch vs Hub</td>
+                    <td class="py-2.5 px-4 font-mono">C4 – C5 (Mengevaluasi)</td>
+                  </tr>
+                  <tr>
+                    <td class="py-2.5 px-4 font-bold">18 – 20</td>
+                    <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 font-semibold">Drag &amp; Drop</span></td>
+                    <td class="py-2.5 px-4">Pemetaan skenario perangkat keras, klasifikasi jangkauan, &amp; karakteristik topologi</td>
+                    <td class="py-2.5 px-4 font-mono">C3 – C4 (Klasifikasi &amp; Sintesis)</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Student Identity & Quiz Controls -->
+          <div class="p-5 rounded-2xl bg-gradient-to-r from-slate-100 to-indigo-50/70 dark:from-slate-900 dark:to-indigo-950/40 border border-slate-200 dark:border-slate-800 mb-8">
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-end">
+              <div class="sm:col-span-5">
+                <label for="quiz-student-name" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Nama Lengkap Siswa *</label>
+                <input type="text" id="quiz-student-name" placeholder="Masukkan nama lengkapmu..." class="w-full rounded-xl px-3.5 py-2.5 text-sm bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 outline-none focus:ring-2 focus:ring-indigo-500">
+              </div>
+              <div class="sm:col-span-3">
+                <label for="quiz-student-class" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Kelas *</label>
+                <select id="quiz-student-class" class="w-full rounded-xl px-3.5 py-2.5 text-sm bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 outline-none focus:ring-2 focus:ring-indigo-500">
+                  <option value="">-- Pilih Kelas --</option>
+                  <option value="X.1">X.1</option>
+                  <option value="X.2">X.2</option>
+                  <option value="X.3">X.3</option>
+                  <option value="X.4">X.4</option>
+                  <option value="X.5">X.5</option>
+                  <option value="X.6">X.6</option>
+                  <option value="X.7">X.7</option>
+                  <option value="X.8">X.8</option>
+                  <option value="X.9">X.9</option>
+                  <option value="X.10">X.10</option>
+                  <option value="X.11">X.11</option>
+                  <option value="X.12">X.12</option>
+                </select>
+              </div>
+              <div class="sm:col-span-4 flex items-center justify-between sm:justify-end gap-3">
+                <div class="text-right">
+                  <div class="text-[11px] text-slate-500 dark:text-slate-400">Timer Pengerjaan</div>
+                  <div id="quiz-timer" class="font-mono font-bold text-base text-indigo-600 dark:text-indigo-400">00:00</div>
+                </div>
+                <button id="toggle-timer-btn" class="px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-bold hover:bg-slate-50 dark:hover:bg-slate-700 transition">
+                  ⏱️ Mulai Timer
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Container for All 20 Questions -->
+          <div id="quiz-questions-container" class="space-y-6">
+            <!-- Rendered dynamically via JavaScript -->
+          </div>
+
+          <!-- Submit Quiz Action Bar -->
+          <div class="mt-8 pt-6 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-4 no-print">
+            <div class="text-xs text-slate-500 dark:text-slate-400" id="quiz-answered-counter">
+              Terjawab: 0 dari 20 soal
+            </div>
+            <div class="flex flex-wrap gap-3">
+              <button id="reset-quiz-btn" class="px-5 py-3 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-sm font-bold transition">
+                🔄 Ulangi Kuis
+              </button>
+              <button id="submit-quiz-btn" class="px-7 py-3 rounded-xl bg-gradient-to-r from-rose-600 to-indigo-600 hover:from-rose-500 hover:to-indigo-500 text-white text-sm font-extrabold shadow-lg shadow-rose-500/25 transition">
+                ✅ Selesai &amp; Nilai Sekarang
+              </button>
+            </div>
+          </div>
+
+          <!-- Result & Diagnostic Feedback Panel (Hidden until submitted) -->
+          <div id="quiz-result-panel" class="hidden mt-8 rounded-3xl p-6 sm:p-8 bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white border border-indigo-500/40 shadow-2xl">
+            <div class="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-white/15">
+              <div>
+                <div class="text-xs font-bold uppercase tracking-wider text-cyan-300">Hasil Evaluasi Informatika • SMAN 1 Cibatu</div>
+                <h3 id="res-student-identity" class="text-xl sm:text-2xl font-extrabold mt-1">Nama Siswa • Kelas</h3>
+                <p class="text-xs text-slate-300 mt-1">Guru Pengampu: Elmeida Zia Zenobia, S.Kom. • Waktu: <span id="res-time-spent">00:00</span></p>
+              </div>
+              <div class="flex items-center gap-4">
+                <div class="text-center px-5 py-3 rounded-2xl bg-white/10 border border-white/15">
+                  <div class="text-xs text-slate-300">Skor Akhir</div>
+                  <div id="res-final-score" class="text-3xl sm:text-4xl font-extrabold text-cyan-300">0</div>
+                </div>
+                <div id="res-kktp-badge" class="px-4 py-3 rounded-2xl font-bold text-xs sm:text-sm bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
+                  TUNTAS (KKTP)
+                </div>
+              </div>
+            </div>
+
+            <!-- Diagnostic Topic Mastery Analysis -->
+            <div class="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="p-4 rounded-2xl bg-white/5 border border-white/10">
+                <h4 class="text-xs font-bold uppercase tracking-wider text-emerald-300 mb-2">🌟 Kompetensi yang Sudah Dikuasai</h4>
+                <ul id="res-mastered-list" class="text-xs text-slate-200 space-y-1 list-disc list-inside"></ul>
+              </div>
+              <div class="p-4 rounded-2xl bg-white/5 border border-white/10">
+                <h4 class="text-xs font-bold uppercase tracking-wider text-amber-300 mb-2">📚 Rekomendasi Pendalaman Materi</h4>
+                <ul id="res-review-list" class="text-xs text-slate-200 space-y-1 list-disc list-inside"></ul>
+              </div>
+            </div>
+
+            <div class="mt-6 flex flex-wrap justify-between items-center gap-3 no-print">
+              <p class="text-xs text-slate-300">Gulir ke atas pada tiap soal untuk melihat kunci jawaban &amp; pembahasan lengkap per nomor.</p>
+              <button onclick="window.print()" class="px-5 py-2.5 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-bold text-xs transition">
+                🖨️ Cetak Bukti Hasil Evaluasi
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Footer -->
+      <footer class="text-center text-xs text-slate-500 dark:text-slate-400 pb-6">
+        <p class="font-semibold text-slate-700 dark:text-slate-300">eBook Interaktif Informatika Kelas X • Pertemuan 1 (Jaringan Komputer &amp; Internet)</p>
+        <p class="mt-1">Disusun oleh <strong>Elmeida Zia Zenobia, S.Kom.</strong> — SMAN 1 Cibatu, Purwakarta.</p>
+      </footer>
+
+    </div>
+  </main>
+
+  <!-- ========================================================= -->
+  <!-- JAVASCRIPT APPLICATION LOGIC                              -->
+  <!-- ========================================================= -->
+  <script>
+    // =========================================================
+    // 1. TOAST NOTIFICATION SYSTEM (Replaces alert/confirm)
+    // =========================================================
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = {
+        info: 'bg-slate-900 dark:bg-slate-800 text-white border-blue-500',
+        success: 'bg-emerald-900 text-emerald-50 border-emerald-400',
+        warning: 'bg-amber-900 text-amber-50 border-amber-400',
+        error: 'bg-rose-900 text-rose-50 border-rose-400'
+      };
+      toast.className = `pointer-events-auto px-4 py-3 rounded-2xl border-l-4 shadow-xl text-xs sm:text-sm font-medium transition-all duration-300 transform translate-y-2 opacity-0 ${colors[type] || colors.info}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 3400);
+    }
+
+    // =========================================================
+    // 2. INTERACTIVE MOUSE NETWORK PARTICLE CANVAS & RIPPLE FX
+    // =========================================================
+    const canvas = document.getElementById('network-bg-canvas');
+    const ctx = canvas.getContext('2d');
+    let fxEnabled = true;
+    let particles = [];
+    const mouse = { x: null, y: null, radius: 145 };
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      initParticles();
+    }
+
+    function initParticles() {
+      particles = [];
+      const count = Math.min(Math.floor((canvas.width * canvas.height) / 18000), 75);
+      for (let i = 0; i < count; i++) {
+        particles.push({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height,
+          vx: (Math.random() - 0.5) * 0.65,
+          vy: (Math.random() - 0.5) * 0.65,
+          size: Math.random() * 2.2 + 1.2
+        });
+      }
+    }
+
+    function animateParticles() {
+      if (!fxEnabled) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        requestAnimationFrame(animateParticles);
+        return;
+      }
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const isDark = document.documentElement.classList.contains('dark');
+      const nodeColor = isDark ? 'rgba(96, 165, 250, 0.55)' : 'rgba(37, 99, 235, 0.35)';
+      const lineBase = isDark ? '96, 165, 250' : '59, 130, 246';
+
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+
+        if (p.x < 0 || p.x > canvas.width) p.vx *= -1;
+        if (p.y < 0 || p.y > canvas.height) p.vy *= -1;
+
+        // Draw node
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fillStyle = nodeColor;
+        ctx.fill();
+
+        // Connect nearby nodes
+        for (let j = i + 1; j < particles.length; j++) {
+          const p2 = particles[j];
+          const dx = p.x - p2.x;
+          const dy = p.y - p2.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist < 115) {
+            ctx.beginPath();
+            ctx.strokeStyle = `rgba(${lineBase}, ${(1 - dist / 115) * 0.22})`;
+            ctx.lineWidth = 1;
+            ctx.moveTo(p.x, p.y);
+            ctx.lineTo(p2.x, p2.y);
+            ctx.stroke();
+          }
+        }
+
+        // Connect to mouse cursor
+        if (mouse.x !== null && mouse.y !== null) {
+          const mdx = p.x - mouse.x;
+          const mdy = p.y - mouse.y;
+          const mDist = Math.hypot(mdx, mdy);
+          if (mDist < mouse.radius) {
+            ctx.beginPath();
+            ctx.strokeStyle = `rgba(99, 102, 241, ${(1 - mDist / mouse.radius) * 0.55})`;
+            ctx.lineWidth = 1.3;
+            ctx.moveTo(p.x, p.y);
+            ctx.lineTo(mouse.x, mouse.y);
+            ctx.stroke();
+          }
+        }
+      }
+
+      // Subtle glow around cursor
+      if (mouse.x !== null && mouse.y !== null) {
+        const grad = ctx.createRadialGradient(mouse.x, mouse.y, 2, mouse.x, mouse.y, 90);
+        grad.addColorStop(0, isDark ? 'rgba(56, 189, 248, 0.14)' : 'rgba(59, 130, 246, 0.1)');
+        grad.addColorStop(1, 'transparent');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(mouse.x, mouse.y, 90, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      requestAnimationFrame(animateParticles);
+    }
+
+    window.addEventListener('mousemove', (e) => {
+      mouse.x = e.clientX;
+      mouse.y = e.clientY;
+    });
+    window.addEventListener('mouseleave', () => {
+      mouse.x = null;
+      mouse.y = null;
+    });
+    window.addEventListener('click', (e) => {
+      if (!fxEnabled) return;
+      const ripple = document.createElement('div');
+      ripple.className = 'cursor-ripple';
+      ripple.style.left = e.clientX + 'px';
+      ripple.style.top = e.clientY + 'px';
+      ripple.style.width = '24px';
+      ripple.style.height = '24px';
+      document.body.appendChild(ripple);
+      setTimeout(() => ripple.remove(), 750);
+    });
+    window.addEventListener('resize', resizeCanvas);
+
+    // Toggle FX Button
+    const toggleFxBtn = document.getElementById('toggle-fx-btn');
+    toggleFxBtn.addEventListener('click', () => {
+      fxEnabled = !fxEnabled;
+      document.getElementById('fx-status-text').textContent = fxEnabled ? 'ON' : 'OFF';
+      const dot = document.getElementById('fx-dot');
+      dot.className = fxEnabled ? 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse' : 'w-2 h-2 rounded-full bg-slate-400';
+      canvas.style.opacity = fxEnabled ? '1' : '0';
+      showToast(fxEnabled ? 'Efek jaringan interaktif kursor diaktifkan.' : 'Efek jaringan latar dinonaktifkan untuk mode baca fokus.', 'info');
+    });
+
+    // =========================================================
+    // 3. THEME, SIDEBAR NAVIGATION & READING PROGRESS BAR
+    // =========================================================
+    const themeToggleBtn = document.getElementById('theme-toggle-btn');
+    if (localStorage.getItem('sman1cibatu_theme') === 'dark') {
+      document.documentElement.classList.add('dark');
+    }
+    themeToggleBtn.addEventListener('click', () => {
+      document.documentElement.classList.toggle('dark');
+      const isDark = document.documentElement.classList.contains('dark');
+      localStorage.setItem('sman1cibatu_theme', isDark ? 'dark' : 'light');
+    });
+
+    // Mobile Sidebar
+    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+    const sidebarNav = document.getElementById('sidebar-nav');
+    const sidebarBackdrop = document.getElementById('sidebar-backdrop');
+
+    function closeMobileSidebar() {
+      sidebarNav.classList.add('-translate-x-full');
+      sidebarBackdrop.classList.add('hidden');
+    }
+    mobileMenuBtn.addEventListener('click', () => {
+      sidebarNav.classList.toggle('-translate-x-full');
+      sidebarBackdrop.classList.toggle('hidden');
+    });
+    sidebarBackdrop.addEventListener('click', closeMobileSidebar);
+    document.querySelectorAll('.toc-item').forEach(link => {
+      link.addEventListener('click', () => {
+        if (window.innerWidth < 1024) closeMobileSidebar();
+      });
+    });
+
+    // Reading Progress & Active TOC Highlight
+    window.addEventListener('scroll', () => {
+      const scrollTop = window.scrollY;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = docHeight > 0 ? Math.min(100, Math.max(0, Math.round((scrollTop / docHeight) * 100))) : 0;
+      document.getElementById('reading-progress').style.width = pct + '%';
+      document.getElementById('progress-badge').textContent = `Dibaca: ${pct}%`;
+
+      // Highlight current section
+      const sectionIds = ['cover', 'bagian-1', 'bagian-2', 'bagian-3', 'bagian-4', 'bagian-5'];
+      let activeId = 'cover';
+      for (const id of sectionIds) {
+        const el = document.getElementById(id);
+        if (el && el.getBoundingClientRect().top <= 160) {
+          activeId = id;
+        }
+      }
+      document.querySelectorAll('.toc-item').forEach(item => {
+        const href = item.getAttribute('href').replace('#', '');
+        if (href === activeId) {
+          item.classList.add('bg-blue-50', 'dark:bg-blue-950/60', 'text-blue-600', 'dark:text-blue-400', 'font-semibold');
+        } else {
+          item.classList.remove('bg-blue-50', 'dark:bg-blue-950/60', 'text-blue-600', 'dark:text-blue-400', 'font-semibold');
+        }
+      });
+    });
+
+    // =========================================================
+    // 4. INTERACTIVE TOPOLOGY VIEWER & HARDWARE CARDS
+    // =========================================================
+    const topologyData = {
+      star: {
+        title: 'Topologi Star (Bintang)',
+        desc: 'Semua komputer/perangkat terhubung ke satu perangkat pusat seperti Switch atau Hub. Merupakan topologi paling populer di sekolah dan perkantoran modern.',
+        pros: 'Mudah menambah komputer baru; jika satu kabel klien putus, jaringan lain tetap normal.',
+        cons: 'Membutuhkan lebih banyak kabel; jika Switch pusat rusak, seluruh jaringan terhenti.',
+        example: 'Lab Komputer SMAN 1 Cibatu & jaringan Wi-Fi Access Point.',
+        svg: `<svg viewBox="0 0 220 180" class="w-full max-w-[210px] h-auto">
+          <line x1="110" y1="90" x2="110" y2="28" stroke="#3b82f6" stroke-width="2.5"/>
+          <line x1="110" y1="90" x2="175" y2="65" stroke="#3b82f6" stroke-width="2.5"/>
+          <line x1="110" y1="90" x2="155" y2="148" stroke="#3b82f6" stroke-width="2.5"/>
+          <line x1="110" y1="90" x2="65" y2="148" stroke="#3b82f6" stroke-width="2.5"/>
+          <line x1="110" y1="90" x2="45" y2="65" stroke="#3b82f6" stroke-width="2.5"/>
+          <rect x="85" y="72" width="50" height="36" rx="8" fill="#1d4ed8"/>
+          <text x="110" y="94" text-anchor="middle" fill="#fff" font-size="10" font-weight="bold">SWITCH</text>
+          <circle cx="110" cy="24" r="14" fill="#0ea5e9"/><text x="110" y="28" text-anchor="middle" fill="#fff" font-size="9" font-weight="bold">PC1</text>
+          <circle cx="178" cy="64" r="14" fill="#0ea5e9"/><text x="178" y="68" text-anchor="middle" fill="#fff" font-size="9" font-weight="bold">PC2</text>
+          <circle cx="156" cy="150" r="14" fill="#0ea5e9"/><text x="156" y="154" text-anchor="middle" fill="#fff" font-size="9" font-weight="bold">PC3</text>
+          <circle cx="64" cy="150" r="14" fill="#0ea5e9"/><text x="64" y="154" text-anchor="middle" fill="#fff" font-size="9" font-weight="bold">PC4</text>
+          <circle cx="42" cy="64" r="14" fill="#0ea5e9"/><text x="42" y="68" text-anchor="middle" fill="#fff" font-size="9" font-weight="bold">PC5</text>
+        </svg>`
+      },
+      bus: {
+        title: 'Topologi Bus (Garis Lurus)',
+        desc: 'Seluruh komputer dihubungkan secara berderet ke satu kabel utama (backbone) yang kedua ujungnya ditutup dengan Terminator.',
+        pros: 'Hemat kabel dan instalasi awal sangat murah untuk jaringan kecil.',
+        cons: 'Jika kabel utama putus, seluruh jaringan lumpuh total; sering terjadi tabrakan data (collision).',
+        example: 'Jaringan komputer generasi awal dengan kabel Coaxial.',
+        svg: `<svg viewBox="0 0 220 180" class="w-full max-w-[210px] h-auto">
+          <line x1="20" y1="90" x2="200" y2="90" stroke="#f59e0b" stroke-width="4"/>
+          <rect x="12" y="82" width="10" height="16" rx="2" fill="#ef4444"/>
+          <rect x="198" y="82" width="10" height="16" rx="2" fill="#ef4444"/>
+          <line x1="55" y1="90" x2="55" y2="45" stroke="#64748b" stroke-width="2"/>
+          <line x1="110" y1="90" x2="110" y2="135" stroke="#64748b" stroke-width="2"/>
+          <line x1="165" y1="90" x2="165" y2="45" stroke="#64748b" stroke-width="2"/>
+          <rect x="37" y="22" width="36" height="24" rx="6" fill="#0ea5e9"/><text x="55" y="38" text-anchor="middle" fill="#fff" font-size="9" font-weight="bold">PC 1</text>
+          <rect x="92" y="135" width="36" height="24" rx="6" fill="#0ea5e9"/><text x="110" y="151" text-anchor="middle" fill="#fff" font-size="9" font-weight="bold">PC 2</text>
+          <rect x="147" y="22" width="36" height="24" rx="6" fill="#0ea5e9"/><text x="165" y="38" text-anchor="middle" fill="#fff" font-size="9" font-weight="bold">PC 3</text>
+        </svg>`
+      },
+      ring: {
+        title: 'Topologi Ring (Cincin)',
+        desc: 'Setiap perangkat dihubungkan dengan dua perangkat tetangganya sehingga membentuk lingkaran tertutup. Data mengalir satu arah menggunakan token.',
+        pros: 'Aliran data teratur searah sehingga meminimalkan tabrakan data.',
+        cons: 'Jika satu node/kabel mengalami gangguan, seluruh cincin terputus (kecuali memakai dual-ring).',
+        example: 'Jaringan backbone serat optik FDDI / SONET.',
+        svg: `<svg viewBox="0 0 220 180" class="w-full max-w-[210px] h-auto">
+          <circle cx="110" cy="90" r="55" fill="none" stroke="#10b981" stroke-width="3" stroke-dasharray="6 3"/>
+          <circle cx="110" cy="35" r="15" fill="#059669"/><text x="110" y="39" text-anchor="middle" fill="#fff" font-size="9" font-weight="bold">PC 1</text>
+          <circle cx="165" cy="90" r="15" fill="#059669"/><text x="165" y="94" text-anchor="middle" fill="#fff" font-size="9" font-weight="bold">PC 2</text>
+          <circle cx="110" cy="145" r="15" fill="#059669"/><text x="110" y="149" text-anchor="middle" fill="#fff" font-size="9" font-weight="bold">PC 3</text>
+          <circle cx="55" cy="90" r="15" fill="#059669"/><text x="55" y="94" text-anchor="middle" fill="#fff" font-size="9" font-weight="bold">PC 4</text>
+        </svg>`
+      },
+      mesh: {
+        title: 'Topologi Mesh (Jala)',
+        desc: 'Setiap perangkat terhubung langsung ke semua perangkat lainnya (dedicated link), menyediakan banyak jalur cadangan (redundansi tinggi).',
+        pros: 'Keandalan dan keamanan sangat tinggi; jika satu jalur putus, data otomatis lewat jalur lain.',
+        cons: 'Biaya kabel dan konfigurasi sangat mahal serta rumit untuk banyak perangkat.',
+        example: 'Jaringan antar router utama ISP, server perbankan, & militer.',
+        svg: `<svg viewBox="0 0 220 180" class="w-full max-w-[210px] h-auto">
+          <line x1="110" y1="30" x2="170" y2="90" stroke="#8b5cf6" stroke-width="2"/>
+          <line x1="110" y1="30" x2="110" y2="150" stroke="#8b5cf6" stroke-width="2"/>
+          <line x1="110" y1="30" x2="50" y2="90" stroke="#8b5cf6" stroke-width="2"/>
+          <line x1="170" y1="90" x2="110" y2="150" stroke="#8b5cf6" stroke-width="2"/>
+          <line x1="170" y1="90" x2="50" y2="90" stroke="#8b5cf6" stroke-width="2"/>
+          <line x1="110" y1="150" x2="50" y2="90" stroke="#8b5cf6" stroke-width="2"/>
+          <circle cx="110" cy="30" r="14" fill="#6d28d9"/><text x="110" y="34" text-anchor="middle" fill="#fff" font-size="9" font-weight="bold">R1</text>
+          <circle cx="170" cy="90" r="14" fill="#6d28d9"/><text x="170" y="94" text-anchor="middle" fill="#fff" font-size="9" font-weight="bold">R2</text>
+          <circle cx="110" cy="150" r="14" fill="#6d28d9"/><text x="110" y="154" text-anchor="middle" fill="#fff" font-size="9" font-weight="bold">R3</text>
+          <circle cx="50" cy="90" r="14" fill="#6d28d9"/><text x="50" y="94" text-anchor="middle" fill="#fff" font-size="9" font-weight="bold">R4</text>
+        </svg>`
+      }
+    };
+
+    function renderTopology(key) {
+      const data = topologyData[key];
+      document.getElementById('topo-svg-box').innerHTML = data.svg;
+      document.getElementById('topo-info-box').innerHTML = `
+        <h4 class="text-lg font-extrabold text-slate-900 dark:text-white">${data.title}</h4>
+        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">${data.desc}</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+          <div class="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200/70 dark:border-emerald-800/60 text-xs">
+            <strong class="text-emerald-700 dark:text-emerald-300 block mb-0.5">✅ Kelebihan:</strong>
+            <span class="text-slate-700 dark:text-slate-300">${data.pros}</span>
+          </div>
+          <div class="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200/70 dark:border-rose-800/60 text-xs">
+            <strong class="text-rose-700 dark:text-rose-300 block mb-0.5">⚠️ Kekurangan:</strong>
+            <span class="text-slate-700 dark:text-slate-300">${data.cons}</span>
+          </div>
+        </div>
+        <div class="text-xs text-blue-700 dark:text-blue-300 font-medium">📌 Penerapan: ${data.example}</div>
+      `;
+    }
+
+    document.querySelectorAll('.topo-tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.topo-tab-btn').forEach(b => {
+          b.className = 'topo-tab-btn flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300 hover:bg-white/60 dark:hover:bg-slate-800 transition';
+        });
+        btn.className = 'topo-tab-btn flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-blue-600 text-white shadow-sm transition';
+        renderTopology(btn.dataset.topo);
+      });
+    });
+    renderTopology('star');
+
+    function toggleHwCard(cardEl) {
+      cardEl.classList.toggle('active');
+    }
+
+    // =========================================================
+    // 5. PACKET TRACER MINI & TOPOLOGY FAULT SIMULATORS
+    // =========================================================
+    let simRunning = false;
+    document.getElementById('run-packet-sim-btn').addEventListener('click', () => {
+      if (simRunning) return;
+      simRunning = true;
+
+      const src = document.getElementById('sim-source').value;
+      const dst = document.getElementById('sim-dest').value;
+      const isLocal = dst.includes('192.168.10.100');
+
+      const logBox = document.getElementById('sim-terminal-log');
+      const packetDot = document.getElementById('sim-packet-dot');
+      const lineProg = document.getElementById('sim-line-progress');
+      const statusLbl = document.getElementById('sim-status-label');
+
+      logBox.innerHTML = '';
+      packetDot.classList.remove('hidden');
+      packetDot.style.left = '8%';
+      lineProg.style.width = '0%';
+      statusLbl.textContent = 'Mengirim Paket...';
+
+      const appendLog = (text, colorClass = 'text-emerald-400') => {
+        const div = document.createElement('div');
+        div.className = colorClass;
+        div.textContent = `[${new Date().toLocaleTimeString('id-ID', {hour12:false})}] ${text}`;
+        logBox.appendChild(div);
+        logBox.scrollTop = logBox.scrollHeight;
+      };
+
+      const steps = [
+        { pos: '12%', bar: '5%', msg: `1. ${src} memecah data menjadi paket TCP/IP bernomor urut.` },
+        { pos: '38%', bar: '35%', msg: `2. Paket tiba di Switch/AP SMAN 1 Cibatu. Pengecekan MAC Address berhasil.` },
+        { pos: '64%', bar: '68%', msg: isLocal
+            ? `3. Tujuan berada di jaringan LAN lokal yang sama (192.168.10.0/24). Tidak perlu keluar ke Internet.`
+            : `3. Router & DNS menerjemahkan domain tujuan menjadi IP publik dan menentukan rute tercepat ke ISP.` },
+        { pos: '90%', bar: '100%', msg: `4. SUKSES! Paket diterima utuh oleh ${dst}. Server mengirim balasan ACK (14 ms).`, color: 'text-cyan-300 font-bold' }
+      ];
+
+      steps.forEach((step, idx) => {
+        setTimeout(() => {
+          packetDot.style.left = step.pos;
+          lineProg.style.width = step.bar;
+          appendLog(step.msg, step.color || 'text-emerald-400');
+          if (idx === steps.length - 1) {
+            statusLbl.textContent = 'Terkirim (14 ms)';
+            simRunning = false;
+            showToast('Simulasi pengiriman paket data berhasil!', 'success');
+          }
+        }, idx * 950);
+      });
+    });
+
+    // Fault Tolerance Lab
+    let busBroken = false;
+    document.getElementById('toggle-bus-fault').addEventListener('click', function() {
+      busBroken = !busBroken;
+      const bar = document.getElementById('bus-cable-bar');
+      const desc = document.getElementById('bus-fault-desc');
+      const badges = document.querySelectorAll('#bus-fault-visual span');
+      if (busBroken) {
+        this.textContent = '🔧 Sambungkan Kabel Utama';
+        bar.className = 'h-2.5 w-full rounded-full bg-rose-600 animate-pulse';
+        badges.forEach(b => {
+          b.textContent = b.textContent.replace('ONLINE', 'OFFLINE');
+          b.className = 'px-2 py-1 rounded bg-rose-500/20 text-rose-600 dark:text-rose-400';
+        });
+        desc.innerHTML = '<strong class="text-rose-600 dark:text-rose-400">GANGGUAN TOTAL:</strong> Kabel backbone utama terputus! Sinyal memantul dan seluruh PC tidak bisa berkomunikasi.';
+      } else {
+        this.textContent = '✂️ Putuskan Kabel Utama';
+        bar.className = 'h-2.5 w-full rounded-full bg-emerald-500';
+        badges.forEach(b => {
+          b.textContent = b.textContent.replace('OFFLINE', 'ONLINE');
+          b.className = 'px-2 py-1 rounded bg-emerald-500/20 text-emerald-600 dark:text-emerald-400';
+        });
+        desc.textContent = 'Status Normal: Semua komputer terhubung ke satu kabel backbone utama.';
+      }
+    });
+
+    let starBroken = false;
+    document.getElementById('toggle-star-fault').addEventListener('click', function() {
+      starBroken = !starBroken;
+      const pc2 = document.getElementById('star-pc2');
+      const desc = document.getElementById('star-fault-desc');
+      if (starBroken) {
+        this.textContent = '🔧 Sambungkan Kabel PC-2';
+        pc2.textContent = 'PC-2: OFFLINE';
+        pc2.className = 'px-2 py-1 rounded bg-rose-500/20 text-rose-600 dark:text-rose-400';
+        desc.innerHTML = '<strong class="text-emerald-600 dark:text-emerald-400">TERISOLASI AMAN:</strong> Hanya PC-2 yang terputus. PC-1 dan PC-3 tetap online normal melalui Switch!';
+      } else {
+        this.textContent = '✂️ Putuskan Kabel PC-2';
+        pc2.textContent = 'PC-2: ONLINE';
+        pc2.className = 'px-2 py-1 rounded bg-emerald-500/20 text-emerald-600 dark:text-emerald-400';
+        desc.textContent = 'Status Normal: Setiap komputer memiliki jalur kabel khusus langsung ke Switch.';
+      }
+    });
+
+    // =========================================================
+    // 6. LOCALSTORAGE PERSISTENCE (Reflection & LKPD)
+    // =========================================================
+    const reflectionInput = document.getElementById('mindful-reflection');
+    const reflectionStatus = document.getElementById('reflection-status');
+    const savedRef = localStorage.getItem('sman1cibatu_reflection');
+    if (savedRef) {
+      reflectionInput.value = savedRef;
+      reflectionStatus.textContent = 'Catatan refleksi tersimpan di perangkat ini.';
+    }
+    document.getElementById('save-reflection-btn').addEventListener('click', () => {
+      localStorage.setItem('sman1cibatu_reflection', reflectionInput.value);
+      reflectionStatus.textContent = 'Tersimpan pada ' + new Date().toLocaleTimeString('id-ID');
+      showToast('Refleksi awal berhasil disimpan!', 'success');
+    });
+
+    // LKPD Fields
+    const lkpdFields = ['lkpd-nama', 'lkpd-kelas', 'lkpd-anggota', 'lkpd-jawab-mandiri', 'lkpd-jawab-kelompok'];
+    lkpdFields.forEach(id => {
+      const val = localStorage.getItem('sman1cibatu_' + id);
+      if (val) document.getElementById(id).value = val;
+    });
+    document.getElementById('save-lkpd-btn').addEventListener('click', () => {
+      lkpdFields.forEach(id => {
+        localStorage.setItem('sman1cibatu_' + id, document.getElementById(id).value);
+      });
+      showToast('Draft LKPD Mandiri & Kelompok berhasil disimpan!', 'success');
+    });
+
+    // =========================================================
+    // 7. EVALUATION ENGINE (20 QUESTIONS: SINGLE, MULTIPLE, TF, DND)
+    // =========================================================
+    const quizQuestions = [
+      // --- 1-8: SINGLE CHOICE (1 Jawaban Benar) ---
+      {
+        id: 1,
+        type: 'single',
+        topic: 'Konsep Dasar Jaringan',
+        question: 'Tujuan utama dibangunnya sebuah jaringan komputer di lingkungan sekolah seperti SMAN 1 Cibatu adalah...',
+        options: [
+          'Menggantikan seluruh peran guru di dalam ruang kelas',
+          'Memungkinkan berbagi data, informasi, dan sumber daya (seperti printer dan akses internet) secara efisien',
+          'Meningkatkan kapasitas penyimpanan harddisk internal setiap komputer secara otomatis',
+          'Membuat komputer dapat beroperasi tanpa membutuhkan aliran listrik',
+          'Menghapus kebutuhan penggunaan sistem operasi pada komputer klien'
+        ],
+        answer: 1,
+        explanation: 'Jaringan komputer bertujuan menghubungkan dua atau lebih perangkat untuk melakukan komunikasi data dan berbagi sumber daya (resource sharing) seperti file, printer, dan koneksi internet.'
+      },
+      {
+        id: 2,
+        type: 'single',
+        topic: 'Klasifikasi Jaringan',
+        question: 'Dina menghubungkan smartphone miliknya ke smartwatch dan earphone Bluetooth saat berolahraga di lapangan SMAN 1 Cibatu. Jenis jaringan yang terbentuk adalah...',
+        options: [
+          'WAN (Wide Area Network)',
+          'MAN (Metropolitan Area Network)',
+          'LAN (Local Area Network)',
+          'PAN (Personal Area Network)',
+          'CAN (Campus Area Network)'
+        ],
+        answer: 3,
+        explanation: 'PAN (Personal Area Network) adalah jaringan berskala sangat dekat (1–10 meter) yang menghubungkan perangkat pribadi milik satu pengguna, seperti koneksi Bluetooth antara HP dan smartwatch.'
+      },
+      {
+        id: 3,
+        type: 'single',
+        topic: 'Klasifikasi Jaringan',
+        question: 'Seluruh 36 komputer di Lab Informatika SMAN 1 Cibatu terhubung menggunakan kabel UTP ke sebuah Switch sehingga siswa dapat mengakses server tugas sekolah. Jaringan ini diklasifikasikan sebagai...',
+        options: [
+          'PAN (Personal Area Network)',
+          'LAN (Local Area Network)',
+          'MAN (Metropolitan Area Network)',
+          'WAN (Wide Area Network)',
+          'VPN (Virtual Private Network)'
+        ],
+        answer: 1,
+        explanation: 'LAN (Local Area Network) mencakup area geografis terbatas seperti satu ruangan laboratorium, satu gedung, atau area sekolah.'
+      },
+      {
+        id: 4,
+        type: 'single',
+        topic: 'Perangkat Keras Jaringan',
+        question: 'Perangkat jaringan yang bertugas menghubungkan dua atau lebih jaringan berbeda (misalnya jaringan LAN sekolah ke jaringan WAN Internet) serta menentukan rute terbaik pengiriman paket berdasarkan IP Address adalah...',
+        options: [
+          'Repeater',
+          'Switch',
+          'Router',
+          'Konektor RJ-45',
+          'Network Interface Card (NIC)'
+        ],
+        answer: 2,
+        explanation: 'Router bekerja pada lapisan jaringan untuk menghubungkan jaringan yang berbeda segmen (LAN ke WAN) dan melakukan routing berdasarkan IP Address.'
+      },
+      {
+        id: 5,
+        type: 'single',
+        topic: 'Mekanisme Pengiriman Data',
+        question: 'Ketika siswa mengetik alamat "sman1cibatu.sch.id" di browser, layanan jaringan yang bertugas menerjemahkan nama domain tersebut menjadi deretan angka IP Address server adalah...',
+        options: [
+          'DHCP (Dynamic Host Configuration Protocol)',
+          'DNS (Domain Name System)',
+          'HTTP (Hypertext Transfer Protocol)',
+          'FTP (File Transfer Protocol)',
+          'MAC Address'
+        ],
+        answer: 1,
+        explanation: 'DNS (Domain Name System) berfungsi layaknya buku telepon internet yang menerjemahkan nama domain ramah manusia menjadi alamat IP numerik.'
+      },
+      {
+        id: 6,
+        type: 'single',
+        topic: 'Media Transmisi',
+        question: 'Sekolah ingin menghubungkan jaringan antar gedung yang berjarak 450 meter agar kecepatan internet tetap maksimal tanpa terpengaruh gangguan medan elektromagnetik. Media kabel yang paling tepat digunakan adalah...',
+        options: [
+          'Kabel UTP Cat-5e',
+          'Kabel Coaxial RG-58',
+          'Kabel Fiber Optik (Serat Optik)',
+          'Kabel Telepon RJ-11',
+          'Kabel USB Extender'
+        ],
+        answer: 2,
+        explanation: 'Kabel UTP memiliki batas jarak efektif 100 meter. Untuk jarak ratusan meter hingga kilometer dengan kecepatan tinggi dan bebas interferensi elektromagnetik, kabel Fiber Optik adalah pilihan terbaik.'
+      },
+      {
+        id: 7,
+        type: 'single',
+        topic: 'Mekanisme Pengiriman Data',
+        question: 'Mengapa file video pembelajaran berukuran 50 MB dipecah menjadi ribuan paket data kecil (Packet Switching) saat dikirim melalui internet?',
+        options: [
+          'Agar ukuran total file menyusut menjadi 1 KB saat sampai di tujuan',
+          'Supaya jalur jaringan tidak dimonopoli satu pengguna dan paket dapat melewati rute alternatif jika ada jalur padat',
+          'Karena komputer penerima tidak mampu membaca file di atas 1 MB',
+          'Untuk menghapus hak cipta dari pembuat video secara otomatis',
+          'Agar data tidak memerlukan alamat IP tujuan'
+        ],
+        answer: 1,
+        explanation: 'Packet switching memecah data menjadi paket-paket kecil bernomor urut agar transmisi lebih efisien, tahan gangguan rute, dan memungkinkan jutaan pengguna berbagi jalur komunikasi secara bersamaan.'
+      },
+      {
+        id: 8,
+        type: 'single',
+        topic: 'Topologi Jaringan',
+        question: 'Jika dalam sebuah laboratorium komputer digunakan Topologi Star, komponen utama yang berada tepat di pusat jaringan untuk menghubungkan seluruh komputer klien melalui kabel LAN adalah...',
+        options: [
+          'Terminator',
+          'Switch',
+          'Modem Dial-Up',
+          'Kabel Coaxial',
+          'Flashdisk'
+        ],
+        answer: 1,
+        explanation: 'Pada Topologi Star modern, Switch berperan sebagai simpul pusat (central node) yang menghubungkan setiap perangkat klien secara langsung.'
+      },
+
+      // --- 9-13: MULTIPLE CHOICE (Pilih Lebih Dari 1 Jawaban Benar) ---
+      {
+        id: 9,
+        type: 'multiple',
+        topic: 'Topologi Jaringan',
+        question: 'Pilih DUA (2) pernyataan yang merupakan keunggulan utama Topologi Star dibandingkan Topologi Bus!',
+        options: [
+          'Jika satu kabel menuju komputer klien putus, komputer lain tetap dapat berkomunikasi normal',
+          'Biaya pembelian kabel jauh lebih murah karena hanya membutuhkan satu kabel utama',
+          'Proses deteksi dan isolasi gangguan pada satu komputer jauh lebih mudah dilakukan',
+          'Tidak memerlukan perangkat penghubung pusat seperti Switch atau Hub'
+        ],
+        answers: [0, 2],
+        explanation: 'Topologi Star unggul dalam isolasi gangguan (satu kabel klien putus tidak melumpuhkan jaringan) dan kemudahan troubleshooting, meskipun membutuhkan lebih banyak kabel serta perangkat Switch pusat.'
+      },
+      {
+        id: 10,
+        type: 'multiple',
+        topic: 'Perangkat Keras Jaringan',
+        question: 'Untuk membangun hotspot Wi-Fi di area taman sekolah agar siswa dapat mengakses eBook menggunakan smartphone dan laptop, perangkat keras apa saja yang dibutuhkan? (Pilih 2 jawaban tepat)',
+        options: [
+          'Wireless Access Point (WAP)',
+          'Router yang terhubung ke sumber internet (ISP)',
+          'Terminator kabel Coaxial 50 Ohm',
+          'Floppy Disk Drive'
+        ],
+        answers: [0, 1],
+        explanation: 'Router menyediakan gateway ke internet dan pembagian IP (DHCP), sedangkan Wireless Access Point (WAP) memancarkan sinyal gelombang radio Wi-Fi ke perangkat siswa.'
+      },
+      {
+        id: 11,
+        type: 'multiple',
+        topic: 'Mekanisme Pengiriman Data',
+        question: 'Manakah di antara berikut ini yang termasuk contoh penulisan alamat IPv4 yang valid dalam jaringan lokal (LAN)? (Pilih 2 jawaban tepat)',
+        options: [
+          '192.168.10.25',
+          '10.10.5.1',
+          '299.168.1.500',
+          'www.sman1cibatu.sch.id'
+        ],
+        answers: [0, 1],
+        explanation: 'IPv4 terdiri dari 4 oktet angka desimal yang masing-masing bernilai antara 0 hingga 255 (contoh: 192.168.10.25 dan 10.10.5.1). Angka 299 atau 500 tidak valid dalam IPv4.'
+      },
+      {
+        id: 12,
+        type: 'multiple',
+        topic: 'Topologi Jaringan',
+        question: 'Pilih DUA (2) ciri khas yang dimiliki oleh Topologi Mesh!',
+        options: [
+          'Setiap perangkat memiliki jalur koneksi langsung ke banyak perangkat lainnya (redundansi tinggi)',
+          'Sangat tahan terhadap gangguan apabila salah satu jalur kabel terputus',
+          'Hanya menggunakan satu kabel lurus dengan dua terminator di ujungnya',
+          'Merupakan topologi dengan kebutuhan kabel paling sedikit di dunia'
+        ],
+        answers: [0, 1],
+        explanation: 'Topologi Mesh memiliki banyak jalur cadangan antar node sehingga keandalannya sangat tinggi, namun memerlukan banyak kabel dan biaya mahal.'
+      },
+      {
+        id: 13,
+        type: 'multiple',
+        topic: 'Klasifikasi Jaringan',
+        question: 'Manakah pernyataan yang benar mengenai perbedaan jaringan LAN dan WAN? (Pilih 2 jawaban tepat)',
+        options: [
+          'LAN mencakup area terbatas seperti satu gedung sekolah, sedangkan WAN mencakup lintas kota, negara, hingga benua',
+          'Kecepatan transfer data internal pada LAN umumnya lebih tinggi dan stabil dibandingkan koneksi WAN jarak jauh',
+          'WAN tidak membutuhkan perangkat Router sama sekali untuk menghubungkan jaringan',
+          'Bluetooth antara HP dan earphone termasuk kategori jaringan WAN'
+        ],
+        answers: [0, 1],
+        explanation: 'LAN bersifat lokal dengan latensi rendah dan bandwidth internal tinggi, sedangkan WAN menghubungkan jaringan geografis luas lintas negara/benua melalui infrastruktur ISP dan Router.'
+      },
+
+      // --- 14-17: TRUE OR FALSE (Benar / Salah) ---
+      {
+        id: 14,
+        type: 'tf',
+        topic: 'Perangkat Keras Jaringan',
+        question: 'BENAR atau SALAH: Switch bekerja lebih cerdas dan efisien daripada Hub karena Switch mengirimkan paket data hanya ke port perangkat tujuan berdasarkan alamat MAC, bukan menyebarkannya ke seluruh komputer.',
+        answer: true,
+        explanation: 'BENAR. Switch menyimpan tabel MAC Address sehingga data dikirim langsung ke perangkat tujuan (unicast), mengurangi tabrakan data (collision) dan meningkatkan keamanan.'
+      },
+      {
+        id: 15,
+        type: 'tf',
+        topic: 'Topologi Jaringan',
+        question: 'BENAR atau SALAH: Pada jaringan yang menggunakan Topologi Bus, jika kabel utama (backbone) terputus di bagian tengah, maka hanya dua komputer di dekat titik putus saja yang mati, sedangkan komputer lainnya tetap normal.',
+        answer: false,
+        explanation: 'SALAH. Pada Topologi Bus, putusnya kabel backbone utama menyebabkan sinyal terganggu di seluruh jalur sehingga SELURUH jaringan akan lumpuh total.'
+      },
+      {
+        id: 16,
+        type: 'tf',
+        topic: 'Klasifikasi Jaringan',
+        question: 'BENAR atau SALAH: Jaringan yang menghubungkan kantor-kantor dinas pemerintahan di seluruh wilayah Kabupaten Purwakarta dalam satu sistem intranet kota disebut Metropolitan Area Network (MAN).',
+        answer: true,
+        explanation: 'BENAR. MAN (Metropolitan Area Network) adalah jaringan yang menghubungkan beberapa LAN dalam satu wilayah kota atau kabupaten.'
+      },
+      {
+        id: 17,
+        type: 'tf',
+        topic: 'Mekanisme Pengiriman Data',
+        question: 'BENAR atau SALAH: Tanpa layanan DNS (Domain Name System), pengguna sama sekali tidak bisa membuka situs web di internet meskipun sudah mengetahui alamat IP server tujuan.',
+        answer: false,
+        explanation: 'SALAH. Pengguna tetap bisa mengakses situs web dengan mengetikkan langsung alamat IP-nya di browser, namun DNS mempermudah manusia agar cukup menghafal nama domain seperti google.com.'
+      },
+
+      // --- 18-20: DRAG AND DROP (Mencocokkan Konsep & Skenario) ---
+      {
+        id: 18,
+        type: 'dnd',
+        topic: 'Perangkat Keras Jaringan',
+        question: 'Pasangkan setiap perangkat keras jaringan berikut dengan fungsi utamanya yang tepat! (Seret kartu pilihan atau klik kartu lalu klik kotak tujuan)',
+        items: [
+          { id: 'item_router', label: 'Router' },
+          { id: 'item_ap', label: 'Access Point' },
+          { id: 'item_switch', label: 'Switch' }
+        ],
+        targets: [
+          { id: 't1', prompt: 'Menghubungkan jaringan LAN sekolah ke Internet (WAN) dan memilih rute IP terbaik', accept: 'item_router' },
+          { id: 't2', prompt: 'Memancarkan gelombang Wi-Fi agar laptop dan HP siswa bisa terhubung tanpa kabel', accept: 'item_ap' },
+          { id: 't3', prompt: 'Menghubungkan puluhan PC di Lab Komputer memakai kabel UTP berbasis MAC Address', accept: 'item_switch' }
+        ],
+        explanation: 'Router bertugas menghubungkan jaringan berbeda (LAN ke WAN), Access Point memancarkan Wi-Fi nirkabel, dan Switch menghubungkan perangkat lokal via kabel.'
+      },
+      {
+        id: 19,
+        type: 'dnd',
+        topic: 'Klasifikasi Jaringan',
+        question: 'Cocokkan studi kasus penerapan jaringan berikut dengan klasifikasi jangkauannya (PAN, LAN, atau WAN)!',
+        items: [
+          { id: 'item_pan', label: 'PAN' },
+          { id: 'item_lan', label: 'LAN' },
+          { id: 'item_wan', label: 'WAN' }
+        ],
+        targets: [
+          { id: 't1', prompt: 'Siswa mengirim file foto dari HP ke laptopnya sendiri menggunakan koneksi Bluetooth', accept: 'item_pan' },
+          { id: 't2', prompt: 'Jaringan komputer lokal yang menghubungkan Ruang Guru, TU, dan Lab SMAN 1 Cibatu', accept: 'item_lan' },
+          { id: 't3', prompt: 'Koneksi internet global yang menghubungkan server di Indonesia dengan server di Amerika', accept: 'item_wan' }
+        ],
+        explanation: 'Bluetooth jarak dekat termasuk PAN, jaringan internal gedung sekolah termasuk LAN, dan jaringan lintas negara/benua adalah WAN.'
+      },
+      {
+        id: 20,
+        type: 'dnd',
+        topic: 'Mekanisme Pengiriman Data',
+        question: 'Pasangkan istilah komunikasi data berikut dengan analogi sederhananya yang paling sesuai!',
+        items: [
+          { id: 'item_ip', label: 'IP Address' },
+          { id: 'item_dns', label: 'DNS' },
+          { id: 'item_ps', label: 'Packet Switching' }
+        ],
+        targets: [
+          { id: 't1', prompt: 'Alamat rumah unik lengkap dengan nomor rumah agar kurir paket tidak salah kirim', accept: 'item_ip' },
+          { id: 't2', prompt: 'Buku kontak di smartphone yang menerjemahkan nama teman menjadi nomor telepon', accept: 'item_dns' },
+          { id: 't3', prompt: 'Memecah barang besar menjadi beberapa kardus kecil bernomor urut agar mudah dikirim', accept: 'item_ps' }
+        ],
+        explanation: 'IP Address adalah alamat unik perangkat, DNS menerjemahkan nama domain ke IP seperti buku kontak, dan Packet Switching memecah data menjadi paket-paket kecil.'
+      }
+    ];
+
+    // State for Drag and Drop (supports both HTML5 Drag-Drop & Touch/Click Fallback)
+    let selectedChipId = null;
+    const dndPlacements = {}; // key: `${qId}_${targetId}` -> itemId
+
+    function renderQuiz() {
+      const container = document.getElementById('quiz-questions-container');
+      container.innerHTML = '';
+
+      quizQuestions.forEach((q, idx) => {
+        const card = document.createElement('div');
+        card.id = `q-card-${q.id}`;
+        card.className = 'p-5 sm:p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 transition';
+
+        const typeBadges = {
+          single: '<span class="px-2.5 py-0.5 rounded-md bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300 text-[11px] font-bold">Single Choice (1 Jawaban)</span>',
+          multiple: '<span class="px-2.5 py-0.5 rounded-md bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 text-[11px] font-bold">Multiple Choice (Pilih &gt; 1 Jawaban)</span>',
+          tf: '<span class="px-2.5 py-0.5 rounded-md bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 text-[11px] font-bold">True / False (Benar / Salah)</span>',
+          dnd: '<span class="px-2.5 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold">Drag &amp; Drop / Tap Pasangkan</span>'
+        };
+
+        let bodyHtml = `
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div class="flex items-center gap-2">
+              <span class="w-7 h-7 rounded-lg bg-slate-900 dark:bg-slate-800 text-white text-xs font-extrabold flex items-center justify-center">${q.id}</span>
+              ${typeBadges[q.type]}
+            </div>
+            <span class="text-[11px] text-slate-400 font-medium">${q.topic}</span>
+          </div>
+          <p class="text-sm sm:text-base font-semibold text-slate-800 dark:text-slate-100 mb-4 leading-relaxed">${q.question}</p>
+        `;
+
+        if (q.type === 'single') {
+          const letters = ['A', 'B', 'C', 'D', 'E'];
+          bodyHtml += `<div class="space-y-2.5">`;
+          q.options.forEach((opt, oIdx) => {
+            bodyHtml += `
+              <label class="flex items-start gap-3 p-3 rounded-xl border border-slate-200 dark:border-slate-800 hover:bg-blue-50/60 dark:hover:bg-slate-800/70 cursor-pointer transition">
+                <input type="radio" name="q_${q.id}" value="${oIdx}" onchange="updateAnsweredCount()" class="mt-1 w-4 h-4 text-blue-600 focus:ring-blue-500">
+                <span class="text-xs sm:text-sm text-slate-700 dark:text-slate-300"><strong class="mr-1.5 text-slate-900 dark:text-white">${letters[oIdx]}.</strong> ${opt}</span>
+              </label>
+            `;
+          });
+          bodyHtml += `</div>`;
+        } else if (q.type === 'multiple') {
+          bodyHtml += `<div class="space-y-2.5">`;
+          q.options.forEach((opt, oIdx) => {
+            bodyHtml += `
+              <label class="flex items-start gap-3 p-3 rounded-xl border border-slate-200 dark:border-slate-800 hover:bg-indigo-50/60 dark:hover:bg-slate-800/70 cursor-pointer transition">
+                <input type="checkbox" name="q_${q.id}" value="${oIdx}" onchange="updateAnsweredCount()" class="mt-1 w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500">
+                <span class="text-xs sm:text-sm text-slate-700 dark:text-slate-300">${opt}</span>
+              </label>
+            `;
+          });
+          bodyHtml += `</div>`;
+        } else if (q.type === 'tf') {
+          bodyHtml += `
+            <div class="grid grid-cols-2 gap-3">
+              <label class="flex items-center justify-center gap-2.5 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 hover:bg-emerald-50/60 dark:hover:bg-slate-800 cursor-pointer font-bold text-sm transition">
+                <input type="radio" name="q_${q.id}" value="true" onchange="updateAnsweredCount()" class="w-4 h-4 text-emerald-600">
+                <span>✅ BENAR (True)</span>
+              </label>
+              <label class="flex items-center justify-center gap-2.5 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 hover:bg-rose-50/60 dark:hover:bg-slate-800 cursor-pointer font-bold text-sm transition">
+                <input type="radio" name="q_${q.id}" value="false" onchange="updateAnsweredCount()" class="w-4 h-4 text-rose-600">
+                <span>❌ SALAH (False)</span>
+              </label>
+            </div>
+          `;
+        } else if (q.type === 'dnd') {
+          bodyHtml += `
+            <div class="p-3.5 rounded-xl bg-slate-100/80 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 mb-3">
+              <div class="text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-2">Pilihan Jawaban (Seret ke kotak di bawah, atau klik kartu lalu klik kotak tujuan):</div>
+              <div class="flex flex-wrap gap-2" id="dnd-pool-${q.id}">
+                ${q.items.map(it => `
+                  <div id="chip-${q.id}-${it.id}" draggable="true"
+                       ondragstart="handleDragStart(event, ${q.id}, '${it.id}')"
+                       onclick="handleChipClick(${q.id}, '${it.id}')"
+                       class="dnd-draggable px-3.5 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold shadow-xs hover:bg-indigo-500">
+                    ⠿ ${it.label}
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+            <div class="space-y-2.5">
+              ${q.targets.map(t => `
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-3 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800">
+                  <span class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 flex-1">${t.prompt}</span>
+                  <div id="dropzone-${q.id}-${t.id}"
+                       ondragover="handleDragOver(event)"
+                       ondragleave="handleDragLeave(event)"
+                       ondrop="handleDrop(event, ${q.id}, '${t.id}')"
+                       onclick="handleZoneClick(${q.id}, '${t.id}')"
+                       class="dnd-dropzone min-w-[165px] min-h-[38px] px-3 py-1.5 rounded-xl border-2 border-dashed border-slate-300 dark:border-slate-700 flex items-center justify-center text-xs font-bold text-slate-400 cursor-pointer transition">
+                    Letakkan di sini
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          `;
+        }
+
+        // Hidden Explanation Box
+        bodyHtml += `
+          <div id="q-feedback-${q.id}" class="hidden mt-4 p-3.5 rounded-xl text-xs leading-relaxed"></div>
+        `;
+
+        card.innerHTML = bodyHtml;
+        container.appendChild(card);
+      });
+    }
+
+    // Drag & Drop + Tap-to-Place Handlers
+    function handleDragStart(e, qId, itemId) {
+      e.dataTransfer.setData('text/plain', JSON.stringify({ qId, itemId }));
+    }
+    function handleDragOver(e) {
+      e.preventDefault();
+      e.currentTarget.classList.add('drag-over');
+    }
+    function handleDragLeave(e) {
+      e.currentTarget.classList.remove('drag-over');
+    }
+    function handleDrop(e, qId, targetId) {
+      e.preventDefault();
+      e.currentTarget.classList.remove('drag-over');
+      try {
+        const data = JSON.parse(e.dataTransfer.getData('text/plain'));
+        if (data.qId === qId) {
+          assignDndItem(qId, targetId, data.itemId);
+        }
+      } catch (err) {}
+    }
+
+    function handleChipClick(qId, itemId) {
+      document.querySelectorAll('.dnd-draggable').forEach(el => el.classList.remove('ring-4', 'ring-amber-400'));
+      selectedChipId = { qId, itemId };
+      const chip = document.getElementById(`chip-${qId}-${itemId}`);
+      if (chip) chip.classList.add('ring-4', 'ring-amber-400');
+    }
+
+    function handleZoneClick(qId, targetId) {
+      if (selectedChipId && selectedChipId.qId === qId) {
+        assignDndItem(qId, targetId, selectedChipId.itemId);
+        document.querySelectorAll('.dnd-draggable').forEach(el => el.classList.remove('ring-4', 'ring-amber-400'));
+        selectedChipId = null;
+      } else if (dndPlacements[`${qId}_${targetId}`]) {
+        // Clear placement if clicked again without active chip
+        delete dndPlacements[`${qId}_${targetId}`];
+        const zone = document.getElementById(`dropzone-${qId}-${targetId}`);
+        zone.textContent = 'Letakkan di sini';
+        zone.className = 'dnd-dropzone min-w-[165px] min-h-[38px] px-3 py-1.5 rounded-xl border-2 border-dashed border-slate-300 dark:border-slate-700 flex items-center justify-center text-xs font-bold text-slate-400 cursor-pointer transition';
+        updateAnsweredCount();
+      }
+    }
+
+    function assignDndItem(qId, targetId, itemId) {
+      const q = quizQuestions.find(item => item.id === qId);
+      const itemObj = q.items.find(i => i.id === itemId);
+
+      // Remove item from any previous target in the same question
+      q.targets.forEach(t => {
+        if (dndPlacements[`${qId}_${t.id}`] === itemId) {
+          delete dndPlacements[`${qId}_${t.id}`];
+          const oldZone = document.getElementById(`dropzone-${qId}-${t.id}`);
+          oldZone.textContent = 'Letakkan di sini';
+          oldZone.className = 'dnd-dropzone min-w-[165px] min-h-[38px] px-3 py-1.5 rounded-xl border-2 border-dashed border-slate-300 dark:border-slate-700 flex items-center justify-center text-xs font-bold text-slate-400 cursor-pointer transition';
+        }
+      });
+
+      dndPlacements[`${qId}_${targetId}`] = itemId;
+      const zone = document.getElementById(`dropzone-${qId}-${targetId}`);
+      zone.textContent = itemObj.label;
+      zone.className = 'dnd-dropzone min-w-[165px] min-h-[38px] px-3 py-1.5 rounded-xl border-2 border-indigo-500 bg-indigo-50 dark:bg-indigo-950/80 text-indigo-700 dark:text-indigo-200 flex items-center justify-center text-xs font-extrabold cursor-pointer transition';
+      updateAnsweredCount();
+    }
+
+    function updateAnsweredCount() {
+      let count = 0;
+      quizQuestions.forEach(q => {
+        if (q.type === 'single' || q.type === 'tf') {
+          if (document.querySelector(`input[name="q_${q.id}"]:checked`)) count++;
+        } else if (q.type === 'multiple') {
+          if (document.querySelectorAll(`input[name="q_${q.id}"]:checked`).length > 0) count++;
+        } else if (q.type === 'dnd') {
+          const allFilled = q.targets.every(t => Boolean(dndPlacements[`${q.id}_${t.id}`]));
+          if (allFilled) count++;
+        }
+      });
+      document.getElementById('quiz-answered-counter').textContent = `Terjawab: ${count} dari ${quizQuestions.length} soal`;
+    }
+
+    // Quiz Timer
+    let timerInterval = null;
+    let timerSeconds = 0;
+    const toggleTimerBtn = document.getElementById('toggle-timer-btn');
+    toggleTimerBtn.addEventListener('click', () => {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        toggleTimerBtn.textContent = '▶️ Lanjut Timer';
+      } else {
+        toggleTimerBtn.textContent = '⏸️ Jeda Timer';
+        timerInterval = setInterval(() => {
+          timerSeconds++;
+          const m = String(Math.floor(timerSeconds / 60)).padStart(2, '0');
+          const s = String(timerSeconds % 60).padStart(2, '0');
+          document.getElementById('quiz-timer').textContent = `${m}:${s}`;
+        }, 1000);
+      }
+    });
+
+    // Submit & Grade Quiz
+    document.getElementById('submit-quiz-btn').addEventListener('click', () => {
+      const studentName = document.getElementById('quiz-student-name').value.trim();
+      const studentClass = document.getElementById('quiz-student-class').value;
+
+      if (!studentName || !studentClass) {
+        showToast('Harap isi Nama Lengkap dan Kelas terlebih dahulu sebelum melihat nilai!', 'warning');
+        document.getElementById('quiz-student-name').focus();
+        return;
+      }
+
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+
+      let correctCount = 0;
+      const topicStats = {};
+
+      quizQuestions.forEach(q => {
+        if (!topicStats[q.topic]) topicStats[q.topic] = { total: 0, correct: 0 };
+        topicStats[q.topic].total++;
+
+        let isCorrect = false;
+        if (q.type === 'single') {
+          const checked = document.querySelector(`input[name="q_${q.id}"]:checked`);
+          if (checked && Number(checked.value) === q.answer) isCorrect = true;
+        } else if (q.type === 'multiple') {
+          const checkedVals = Array.from(document.querySelectorAll(`input[name="q_${q.id}"]:checked`)).map(el => Number(el.value)).sort();
+          const expected = [...q.answers].sort();
+          if (checkedVals.length === expected.length && checkedVals.every((v, i) => v === expected[i])) {
+            isCorrect = true;
+          }
+        } else if (q.type === 'tf') {
+          const checked = document.querySelector(`input[name="q_${q.id}"]:checked`);
+          if (checked && (checked.value === 'true') === q.answer) isCorrect = true;
+        } else if (q.type === 'dnd') {
+          isCorrect = q.targets.every(t => dndPlacements[`${q.id}_${t.id}`] === t.accept);
+        }
+
+        if (isCorrect) {
+          correctCount++;
+          topicStats[q.topic].correct++;
+        }
+
+        // Show per-question feedback
+        const fb = document.getElementById(`q-feedback-${q.id}`);
+        fb.classList.remove('hidden');
+        if (isCorrect) {
+          fb.className = 'mt-4 p-3.5 rounded-xl text-xs leading-relaxed bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-900 dark:text-emerald-200';
+          fb.innerHTML = `<strong>✅ Jawaban Kamu Benar!</strong><br>${q.explanation}`;
+        } else {
+          fb.className = 'mt-4 p-3.5 rounded-xl text-xs leading-relaxed bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 text-rose-900 dark:text-rose-200';
+          fb.innerHTML = `<strong>❌ Kurang Tepat. Pembahasan:</strong><br>${q.explanation}`;
+        }
+      });
+
+      const finalScore = Math.round((correctCount / quizQuestions.length) * 100);
+      const passed = finalScore >= 75;
+
+      document.getElementById('res-student-identity').textContent = `${studentName} • Kelas ${studentClass}`;
+      document.getElementById('res-time-spent').textContent = document.getElementById('quiz-timer').textContent;
+      document.getElementById('res-final-score').textContent = finalScore;
+
+      const kktpBadge = document.getElementById('res-kktp-badge');
+      if (passed) {
+        kktpBadge.textContent = '🎉 TUNTAS (KKTP ≥ 75)';
+        kktpBadge.className = 'px-4 py-3 rounded-2xl font-bold text-xs sm:text-sm bg-emerald-500/20 text-emerald-300 border border-emerald-400/30';
+      } else {
+        kktpBadge.textContent = '📘 PERLU PENGAYAAN (< 75)';
+        kktpBadge.className = 'px-4 py-3 rounded-2xl font-bold text-xs sm:text-sm bg-amber-500/20 text-amber-300 border border-amber-400/30';
+      }
+
+      const masteredList = document.getElementById('res-mastered-list');
+      const reviewList = document.getElementById('res-review-list');
+      masteredList.innerHTML = '';
+      reviewList.innerHTML = '';
+
+      Object.entries(topicStats).forEach(([topic, st]) => {
+        const ratio = st.correct / st.total;
+        const li = document.createElement('li');
+        li.textContent = `${topic} (${st.correct}/${st.total} benar)`;
+        if (ratio >= 0.75) {
+          masteredList.appendChild(li);
+        } else {
+          reviewList.appendChild(li);
+        }
+      });
+
+      if (!masteredList.children.length) masteredList.innerHTML = '<li>Terus berlatih untuk menguasai seluruh topik!</li>';
+      if (!reviewList.children.length) reviewList.innerHTML = '<li>Luar biasa! Semua indikator kompetensi sudah dikuasai dengan baik.</li>';
+
+      const resultPanel = document.getElementById('quiz-result-panel');
+      resultPanel.classList.remove('hidden');
+      resultPanel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      showToast(`Evaluasi selesai! Skor akhir kamu: ${finalScore}`, passed ? 'success' : 'info');
+    });
+
+    // Reset Quiz
+    document.getElementById('reset-quiz-btn').addEventListener('click', () => {
+      Object.keys(dndPlacements).forEach(k => delete dndPlacements[k]);
+      selectedChipId = null;
+      timerSeconds = 0;
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+      document.getElementById('quiz-timer').textContent = '00:00';
+      toggleTimerBtn.textContent = '⏱️ Mulai Timer';
+      document.getElementById('quiz-result-panel').classList.add('hidden');
+      renderQuiz();
+      updateAnsweredCount();
+      showToast('Kuis telah diatur ulang. Silakan kerjakan kembali!', 'info');
+    });
+
+    // =========================================================
+    // 8. INITIALIZATION ON WINDOW LOAD
+    // =========================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      resizeCanvas();
+      animateParticles();
+      renderQuiz();
+      updateAnsweredCount();
+    });
+  </script>
+</body>
+</html>
