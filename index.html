@@ -1,0 +1,2883 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-Book Interaktif Informatika X: Integrasi Antar Aplikasi Office | SMAN 1 Cibatu</title>
+    <style>
+        /* =====================================================================
+           DESIGN TOKENS & RESET (MANDIRI TANPA KETERGANTUNGAN EKSTERNAL WAJIB)
+        ===================================================================== */
+        :root {
+            --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, "Roboto", "Helvetica Neue", Arial, sans-serif;
+            --font-display: "Plus Jakarta Sans", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+            --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+
+            --bg-page: #f4f7fb;
+            --bg-surface: #ffffff;
+            --bg-subtle: #eef2f7;
+            --bg-accent-soft: rgba(37, 99, 235, 0.08);
+            --bg-teal-soft: rgba(13, 148, 136, 0.09);
+            --bg-amber-soft: rgba(217, 119, 6, 0.1);
+            --bg-rose-soft: rgba(225, 29, 72, 0.09);
+
+            --text-main: #0f172a;
+            --text-muted: #475569;
+            --text-soft: #64748b;
+
+            --border-color: #dbe3ee;
+            --border-strong: #cbd5e1;
+
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --secondary: #0d9488;
+            --accent: #6366f1;
+            --success: #059669;
+            --warning: #d97706;
+            --danger: #e11d48;
+
+            --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
+            --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+            --shadow-lg: 0 18px 40px rgba(15, 23, 42, 0.12);
+
+            --radius-sm: 10px;
+            --radius-md: 16px;
+            --radius-lg: 24px;
+            --radius-full: 9999px;
+        }
+
+        html.dark {
+            --bg-page: #070d19;
+            --bg-surface: #0f172a;
+            --bg-subtle: #162036;
+            --bg-accent-soft: rgba(59, 130, 246, 0.14);
+            --bg-teal-soft: rgba(20, 184, 166, 0.14);
+            --bg-amber-soft: rgba(245, 158, 11, 0.14);
+            --bg-rose-soft: rgba(244, 63, 94, 0.14);
+
+            --text-main: #f1f5f9;
+            --text-muted: #cbd5e1;
+            --text-soft: #94a3b8;
+
+            --border-color: #1e293b;
+            --border-strong: #334155;
+
+            --primary: #3b82f6;
+            --primary-hover: #60a5fa;
+            --secondary: #14b8a6;
+            --accent: #818cf8;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #fb7185;
+
+            --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.28);
+            --shadow-md: 0 10px 26px rgba(0, 0, 0, 0.4);
+            --shadow-lg: 0 20px 45px rgba(0, 0, 0, 0.55);
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        html {
+            font-size: 16px;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: var(--font-sans);
+            background-color: var(--bg-page);
+            color: var(--text-main);
+            line-height: 1.65;
+            transition: background-color 0.25s ease, color 0.25s ease;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, h4, .font-display {
+            font-family: var(--font-display);
+            margin-top: 0;
+            line-height: 1.25;
+            letter-spacing: -0.015em;
+        }
+
+        p {
+            margin-top: 0;
+            margin-bottom: 0.85rem;
+        }
+
+        p:last-child {
+            margin-bottom: 0;
+        }
+
+        code, .mono {
+            font-family: var(--font-mono);
+            font-size: 0.88em;
+            background: var(--bg-subtle);
+            padding: 0.14rem 0.42rem;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+        }
+
+        /* =====================================================================
+           EFEK KURSOR / MOUSE INTERAKTIF (DATA-LINK TRAIL & SPOTLIGHT)
+        ===================================================================== */
+        #data-link-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 9990;
+        }
+
+        #cursor-spotlight {
+            position: fixed;
+            width: 320px;
+            height: 320px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(37, 99, 235, 0.13) 0%, rgba(13, 148, 136, 0.05) 45%, transparent 72%);
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            z-index: 9989;
+            transition: opacity 0.25s ease;
+        }
+
+        @media (hover: none) and (pointer: coarse) {
+            #cursor-spotlight {
+                opacity: 0.25;
+                width: 180px;
+                height: 180px;
+            }
+        }
+
+        /* =====================================================================
+           TOP HEADER & READING PROGRESS BAR
+        ===================================================================== */
+        .top-header {
+            position: sticky;
+            top: 0;
+            z-index: 60;
+            background: color-mix(in srgb, var(--bg-surface) 88%, transparent);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 5px;
+            background: var(--bg-subtle);
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--primary), var(--secondary), var(--accent));
+            transition: width 0.12s linear;
+        }
+
+        .header-inner {
+            max-width: 1320px;
+            margin: 0 auto;
+            padding: 0.7rem 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+        }
+
+        .brand-group {
+            display: flex;
+            align-items: center;
+            gap: 0.7rem;
+            min-width: 0;
+        }
+
+        .brand-badge {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: #ffffff;
+            display: grid;
+            place-items: center;
+            flex-shrink: 0;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .brand-title {
+            font-weight: 800;
+            font-size: 0.95rem;
+            display: block;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .brand-sub {
+            font-size: 0.74rem;
+            color: var(--secondary);
+            font-weight: 600;
+            display: block;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            flex-shrink: 0;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.45rem;
+            padding: 0.58rem 0.95rem;
+            border-radius: var(--radius-sm);
+            font-family: var(--font-sans);
+            font-size: 0.82rem;
+            font-weight: 600;
+            border: 1px solid var(--border-color);
+            background: var(--bg-surface);
+            color: var(--text-main);
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.18s ease;
+            min-height: 40px;
+        }
+
+        .btn:hover {
+            background: var(--bg-subtle);
+            border-color: var(--border-strong);
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: #ffffff;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-hover);
+            border-color: var(--primary-hover);
+        }
+
+        .btn-secondary {
+            background: var(--secondary);
+            border-color: var(--secondary);
+            color: #ffffff;
+        }
+
+        .btn-secondary:hover {
+            filter: brightness(1.07);
+        }
+
+        .btn-soft {
+            background: var(--bg-accent-soft);
+            border-color: color-mix(in srgb, var(--primary) 30%, transparent);
+            color: var(--primary);
+        }
+
+        .progress-pill {
+            display: none;
+            padding: 0.35rem 0.75rem;
+            border-radius: var(--radius-full);
+            font-size: 0.76rem;
+            font-weight: 700;
+            background: var(--bg-teal-soft);
+            color: var(--secondary);
+            border: 1px solid color-mix(in srgb, var(--secondary) 30%, transparent);
+        }
+
+        @media (min-width: 640px) {
+            .progress-pill {
+                display: inline-flex;
+                align-items: center;
+            }
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--success);
+            display: inline-block;
+        }
+
+        .status-dot.off {
+            background: var(--text-soft);
+        }
+
+        .mobile-only-btn {
+            display: inline-flex;
+        }
+
+        @media (min-width: 1024px) {
+            .mobile-only-btn {
+                display: none;
+            }
+        }
+
+        /* =====================================================================
+           MAIN LAYOUT: SIDEBAR + EBOOK CONTENT
+        ===================================================================== */
+        .app-shell {
+            max-width: 1320px;
+            margin: 0 auto;
+            padding: 1.25rem 1rem 3.5rem;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+        }
+
+        @media (min-width: 1024px) {
+            .app-shell {
+                grid-template-columns: 280px minmax(0, 1fr);
+                padding: 1.75rem 1.5rem 4rem;
+                gap: 2rem;
+                align-items: start;
+            }
+        }
+
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            width: 285px;
+            max-width: 85vw;
+            background: var(--bg-surface);
+            border-right: 1px solid var(--border-color);
+            padding: 1.25rem;
+            overflow-y: auto;
+            z-index: 80;
+            transform: translateX(-100%);
+            transition: transform 0.25s ease;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .sidebar.open {
+            transform: translateX(0);
+        }
+
+        @media (min-width: 1024px) {
+            .sidebar {
+                position: sticky;
+                top: 5.2rem;
+                bottom: auto;
+                width: 100%;
+                max-width: none;
+                max-height: calc(100vh - 6.4rem);
+                border: 1px solid var(--border-color);
+                border-radius: var(--radius-md);
+                transform: none;
+                box-shadow: var(--shadow-sm);
+                z-index: 20;
+            }
+        }
+
+        .sidebar-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.55);
+            backdrop-filter: blur(2px);
+            z-index: 75;
+            display: none;
+        }
+
+        .sidebar-backdrop.open {
+            display: block;
+        }
+
+        .nav-label {
+            font-size: 0.7rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--text-soft);
+            margin-bottom: 0.65rem;
+        }
+
+        .nav-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            padding: 0.6rem 0.75rem;
+            border-radius: var(--radius-sm);
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.84rem;
+            font-weight: 600;
+            transition: all 0.15s ease;
+        }
+
+        .nav-item:hover {
+            background: var(--bg-subtle);
+            color: var(--text-main);
+        }
+
+        .nav-item.active {
+            background: var(--bg-accent-soft);
+            color: var(--primary);
+        }
+
+        .nav-num {
+            width: 24px;
+            height: 24px;
+            border-radius: 7px;
+            background: var(--bg-subtle);
+            color: var(--text-main);
+            font-size: 0.74rem;
+            font-weight: 800;
+            display: grid;
+            place-items: center;
+            flex-shrink: 0;
+        }
+
+        .nav-item.active .nav-num {
+            background: var(--primary);
+            color: #ffffff;
+        }
+
+        .teacher-box {
+            margin-top: 1.25rem;
+            padding: 0.95rem;
+            border-radius: var(--radius-md);
+            background: linear-gradient(145deg, var(--bg-accent-soft), var(--bg-teal-soft));
+            border: 1px solid var(--border-color);
+        }
+
+        .content-column {
+            display: flex;
+            flex-direction: column;
+            gap: 1.75rem;
+            min-width: 0;
+        }
+
+        /* =====================================================================
+           CARDS, HERO & TYPOGRAPHY BLOCKS
+        ===================================================================== */
+        .hero-card {
+            position: relative;
+            overflow: hidden;
+            border-radius: var(--radius-lg);
+            background: linear-gradient(135deg, #0b1936 0%, #0f294a 52%, #093b3c 100%);
+            color: #ffffff;
+            padding: 1.75rem;
+            box-shadow: var(--shadow-lg);
+            border: 1px solid rgba(148, 163, 184, 0.22);
+        }
+
+        @media (min-width: 768px) {
+            .hero-card {
+                padding: 2.5rem;
+            }
+        }
+
+        .hero-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.75rem;
+            align-items: center;
+            position: relative;
+            z-index: 2;
+        }
+
+        @media (min-width: 900px) {
+            .hero-grid {
+                grid-template-columns: 1.45fr 0.85fr;
+            }
+        }
+
+        .pill-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.35rem 0.8rem;
+            border-radius: var(--radius-full);
+            font-size: 0.74rem;
+            font-weight: 700;
+            background: rgba(59, 130, 246, 0.22);
+            color: #bfdbfe;
+            border: 1px solid rgba(147, 197, 253, 0.35);
+            margin-bottom: 0.85rem;
+        }
+
+        .hero-title {
+            font-size: clamp(1.65rem, 3.6vw, 2.55rem);
+            font-weight: 800;
+            margin-bottom: 0.85rem;
+        }
+
+        .hero-gradient-text {
+            background: linear-gradient(90deg, #60a5fa, #5eead4, #c4b5fd);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .hero-meta-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 0.7rem;
+            margin: 1.15rem 0 1.35rem;
+        }
+
+        @media (min-width: 640px) {
+            .hero-meta-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        .hero-meta-box {
+            padding: 0.75rem 0.9rem;
+            border-radius: var(--radius-sm);
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+        }
+
+        .hero-meta-label {
+            font-size: 0.68rem;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: #93c5fd;
+            display: block;
+            margin-bottom: 0.15rem;
+        }
+
+        .hero-meta-val {
+            font-size: 0.86rem;
+            font-weight: 700;
+            color: #ffffff;
+        }
+
+        .deep-learning-strip {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 0.85rem;
+            margin-top: 1.5rem;
+            padding-top: 1.35rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.16);
+            position: relative;
+            z-index: 2;
+        }
+
+        @media (min-width: 768px) {
+            .deep-learning-strip {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        .dl-card {
+            padding: 0.95rem 1.05rem;
+            border-radius: var(--radius-md);
+            background: rgba(15, 23, 42, 0.55);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+        }
+
+        .dl-title {
+            font-weight: 700;
+            font-size: 0.88rem;
+            margin-bottom: 0.35rem;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            color: #99f6e4;
+        }
+
+        .dl-text {
+            font-size: 0.8rem;
+            color: #cbd5e1;
+            line-height: 1.55;
+        }
+
+        .section-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            box-shadow: var(--shadow-sm);
+            scroll-margin-top: 5.2rem;
+        }
+
+        @media (min-width: 768px) {
+            .section-card {
+                padding: 2.15rem;
+            }
+        }
+
+        .section-head {
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 1rem;
+            margin-bottom: 1.35rem;
+        }
+
+        .section-kicker {
+            font-size: 0.72rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--primary);
+            display: block;
+            margin-bottom: 0.25rem;
+        }
+
+        .section-title {
+            font-size: clamp(1.35rem, 2.5vw, 1.85rem);
+            font-weight: 800;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.1rem;
+        }
+
+        @media (min-width: 768px) {
+            .grid-2 {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1rem;
+        }
+
+        @media (min-width: 768px) {
+            .grid-3 {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        .info-box {
+            padding: 1.1rem 1.2rem;
+            border-radius: var(--radius-md);
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-color);
+        }
+
+        .callout-analogy {
+            padding: 1.15rem 1.3rem;
+            border-radius: var(--radius-md);
+            background: var(--bg-amber-soft);
+            border: 1px solid color-mix(in srgb, var(--warning) 35%, transparent);
+            margin: 1rem 0;
+        }
+
+        .callout-tip {
+            padding: 1.15rem 1.3rem;
+            border-radius: var(--radius-md);
+            background: var(--bg-teal-soft);
+            border: 1px solid color-mix(in srgb, var(--secondary) 35%, transparent);
+            margin: 1rem 0;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-color);
+            margin: 1rem 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.86rem;
+        }
+
+        th, td {
+            padding: 0.78rem 0.95rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+            vertical-align: top;
+        }
+
+        th {
+            background: var(--bg-subtle);
+            font-family: var(--font-display);
+            font-weight: 700;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* =====================================================================
+           SIMULASI INTERAKTIF (SIMULASI 1 & SIMULASI 2)
+        ===================================================================== */
+        .sim-panel {
+            background: linear-gradient(155deg, #0b1426 0%, #102342 60%, #0d2b36 100%);
+            color: #f8fafc;
+            border-radius: var(--radius-lg);
+            padding: 1.4rem;
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            box-shadow: var(--shadow-md);
+        }
+
+        @media (min-width: 768px) {
+            .sim-panel {
+                padding: 1.85rem;
+            }
+        }
+
+        .sim-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.25rem 0.68rem;
+            border-radius: var(--radius-full);
+            font-size: 0.7rem;
+            font-weight: 800;
+            background: rgba(20, 184, 166, 0.22);
+            color: #5eead4;
+            border: 1px solid rgba(94, 234, 212, 0.35);
+            margin-bottom: 0.4rem;
+        }
+
+        .sim-surface {
+            background: rgba(15, 23, 42, 0.78);
+            border: 1px solid rgba(148, 163, 184, 0.22);
+            border-radius: var(--radius-md);
+            padding: 1.1rem;
+        }
+
+        .sim-input, .sim-select {
+            width: 100%;
+            padding: 0.55rem 0.75rem;
+            border-radius: 9px;
+            border: 1px solid rgba(148, 163, 184, 0.35);
+            background: rgba(30, 41, 59, 0.9);
+            color: #ffffff;
+            font-family: var(--font-sans);
+            font-size: 0.84rem;
+            min-height: 38px;
+        }
+
+        .sim-input:focus, .sim-select:focus {
+            outline: 2px solid #38bdf8;
+            outline-offset: 1px;
+        }
+
+        .certificate-preview {
+            background: #ffffff;
+            color: #0f172a;
+            border-radius: 14px;
+            padding: 1.25rem 1.4rem;
+            border: 3px double #2563eb;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+        }
+
+        .step-pill-btn {
+            padding: 0.5rem 0.75rem;
+            border-radius: 10px;
+            border: 1px solid rgba(148, 163, 184, 0.3);
+            background: rgba(30, 41, 59, 0.85);
+            color: #cbd5e1;
+            font-size: 0.76rem;
+            font-weight: 700;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.16s ease;
+            min-height: 40px;
+        }
+
+        .step-pill-btn:hover {
+            border-color: #38bdf8;
+            color: #ffffff;
+        }
+
+        .step-pill-btn.active {
+            background: #2563eb;
+            border-color: #60a5fa;
+            color: #ffffff;
+        }
+
+        .step-pill-btn.completed {
+            border-color: #10b981;
+            background: rgba(16, 185, 129, 0.16);
+            color: #a7f3d0;
+        }
+
+        /* =====================================================================
+           LKPD & DISKUSI MANDIRI / KELOMPOK
+        ===================================================================== */
+        .lkpd-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1rem;
+        }
+
+        @media (min-width: 640px) {
+            .lkpd-grid-3 {
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                gap: 0.85rem;
+            }
+        }
+
+        .field-label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 700;
+            margin-bottom: 0.35rem;
+            color: var(--text-main);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.7rem 0.85rem;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-strong);
+            background: var(--bg-subtle);
+            color: var(--text-main);
+            font-family: var(--font-sans);
+            font-size: 0.88rem;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px var(--bg-accent-soft);
+        }
+
+        textarea.form-control {
+            min-height: 105px;
+            resize: vertical;
+        }
+
+        .lkpd-progress-bar {
+            width: 100%;
+            height: 8px;
+            border-radius: var(--radius-full);
+            background: var(--bg-subtle);
+            overflow: hidden;
+            margin-top: 0.4rem;
+        }
+
+        .lkpd-progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--secondary), var(--primary));
+            transition: width 0.25s ease;
+        }
+
+        /* =====================================================================
+           ANALISIS KISI-KISI & 20 SOAL INTERAKTIF
+        ===================================================================== */
+        .analysis-panel {
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 1.25rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .question-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 1.25rem;
+            margin-bottom: 1.1rem;
+            box-shadow: var(--shadow-sm);
+            transition: border-color 0.2s ease;
+        }
+
+        .question-card.is-correct {
+            border-color: var(--success);
+        }
+
+        .question-card.is-wrong {
+            border-color: var(--danger);
+        }
+
+        .q-top {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            margin-bottom: 0.65rem;
+        }
+
+        .q-num-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 800;
+            font-size: 0.9rem;
+        }
+
+        .q-num-circle {
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            background: var(--primary);
+            color: #ffffff;
+            display: grid;
+            place-items: center;
+            font-size: 0.8rem;
+        }
+
+        .q-type-tag {
+            padding: 0.24rem 0.65rem;
+            border-radius: var(--radius-full);
+            font-size: 0.72rem;
+            font-weight: 700;
+        }
+
+        .tag-single { background: var(--bg-accent-soft); color: var(--primary); }
+        .tag-multiple { background: rgba(99, 102, 241, 0.14); color: var(--accent); }
+        .tag-tf { background: var(--bg-amber-soft); color: var(--warning); }
+        .tag-dnd { background: var(--bg-teal-soft); color: var(--secondary); }
+
+        .option-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.65rem;
+            padding: 0.7rem 0.85rem;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-color);
+            background: var(--bg-subtle);
+            margin-bottom: 0.5rem;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            font-size: 0.88rem;
+        }
+
+        .option-row:hover {
+            border-color: var(--primary);
+            background: var(--bg-accent-soft);
+        }
+
+        .option-row input {
+            margin-top: 0.22rem;
+            accent-color: var(--primary);
+            width: 16px;
+            height: 16px;
+            flex-shrink: 0;
+        }
+
+        .tf-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(120px, 240px));
+            gap: 0.7rem;
+        }
+
+        /* Drag & Drop Styles */
+        .dnd-pool {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            padding: 0.75rem;
+            border-radius: var(--radius-sm);
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-color);
+            min-height: 52px;
+            margin-bottom: 0.75rem;
+        }
+
+        .dnd-chip {
+            padding: 0.48rem 0.8rem;
+            border-radius: 9px;
+            background: var(--primary);
+            color: #ffffff;
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: grab;
+            user-select: none;
+            box-shadow: var(--shadow-sm);
+            transition: transform 0.14s ease, box-shadow 0.14s ease;
+            min-height: 36px;
+            display: inline-flex;
+            align-items: center;
+        }
+
+        .dnd-chip:active {
+            cursor: grabbing;
+            transform: scale(0.97);
+        }
+
+        .dnd-chip.selected-tap {
+            outline: 3px solid var(--warning);
+            outline-offset: 2px;
+        }
+
+        .dnd-pair-row {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 0.5rem;
+            align-items: center;
+            padding: 0.65rem 0.75rem;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-color);
+            background: var(--bg-subtle);
+            margin-bottom: 0.55rem;
+        }
+
+        @media (min-width: 700px) {
+            .dnd-pair-row {
+                grid-template-columns: 1.25fr 1fr;
+                gap: 0.9rem;
+            }
+        }
+
+        .dnd-target {
+            min-height: 46px;
+            padding: 0.4rem 0.65rem;
+            border-radius: 9px;
+            border: 2px dashed var(--border-strong);
+            background: var(--bg-surface);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.78rem;
+            color: var(--text-soft);
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .dnd-target.drag-over {
+            border-color: var(--secondary);
+            background: var(--bg-teal-soft);
+        }
+
+        .q-actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.55rem;
+            margin-top: 0.75rem;
+        }
+
+        .explanation-box {
+            margin-top: 0.75rem;
+            padding: 0.85rem 1rem;
+            border-radius: var(--radius-sm);
+            font-size: 0.84rem;
+            line-height: 1.6;
+            border: 1px solid transparent;
+        }
+
+        .exp-correct {
+            background: rgba(5, 150, 105, 0.11);
+            border-color: rgba(5, 150, 105, 0.35);
+            color: var(--text-main);
+        }
+
+        .exp-wrong {
+            background: rgba(225, 29, 72, 0.11);
+            border-color: rgba(225, 29, 72, 0.35);
+            color: var(--text-main);
+        }
+
+        .score-banner {
+            padding: 1.35rem 1.5rem;
+            border-radius: var(--radius-md);
+            background: linear-gradient(120deg, var(--primary), var(--secondary));
+            color: #ffffff;
+            margin-bottom: 1.35rem;
+            display: none;
+            box-shadow: var(--shadow-md);
+        }
+
+        .score-banner.visible {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+
+        /* Toast Notification */
+        .toast-container {
+            position: fixed;
+            right: 1rem;
+            bottom: 1rem;
+            z-index: 10000;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            max-width: 340px;
+        }
+
+        .toast-msg {
+            background: var(--bg-surface);
+            color: var(--text-main);
+            border: 1px solid var(--primary);
+            border-left: 5px solid var(--primary);
+            padding: 0.7rem 0.95rem;
+            border-radius: var(--radius-sm);
+            box-shadow: var(--shadow-lg);
+            font-size: 0.82rem;
+            font-weight: 600;
+        }
+
+        .site-footer {
+            text-align: center;
+            padding: 1.5rem 1rem 0.5rem;
+            font-size: 0.8rem;
+            color: var(--text-soft);
+        }
+
+        @media print {
+            .top-header, .sidebar, #data-link-canvas, #cursor-spotlight, .no-print {
+                display: none !important;
+            }
+            .app-shell {
+                display: block;
+                padding: 0;
+            }
+            .section-card {
+                box-shadow: none;
+                border: 1px solid #cbd5e1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Efek Kursor / Mouse Interaktif: Data-Link Trail Canvas & Spotlight -->
+    <div id="cursor-spotlight" aria-hidden="true"></div>
+    <canvas id="data-link-canvas" aria-hidden="true"></canvas>
+
+    <!-- Notifikasi Toast -->
+    <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+    <!-- Top Header & Reading Progress Bar -->
+    <header class="top-header">
+        <div class="progress-track">
+            <div id="reading-progress" class="progress-fill"></div>
+        </div>
+        <div class="header-inner">
+            <div class="brand-group">
+                <button id="mobile-nav-btn" class="btn mobile-only-btn" aria-label="Buka Navigasi Bab">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+                </button>
+                <div class="brand-badge" aria-hidden="true">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="4" width="18" height="14" rx="2"/>
+                        <path d="M8 21h8M12 18v3M7 9h4M7 13h2M14 9h3v4h-3z"/>
+                    </svg>
+                </div>
+                <div style="min-width:0;">
+                    <span class="brand-title">INFORMATIKA X • INTEGRASI OFFICE</span>
+                    <span class="brand-sub">SMAN 1 Cibatu • Fase E (Pertemuan 1)</span>
+                </div>
+            </div>
+
+            <div class="header-actions">
+                <span id="read-percent-badge" class="progress-pill">Baca: 0%</span>
+
+                <!-- Toggle Efek Mouse / Data-Link Trail -->
+                <button id="toggle-cursor-btn" class="btn btn-soft" title="Aktifkan atau Nonaktifkan Efek Jejak Node Mouse">
+                    <span id="cursor-dot" class="status-dot"></span>
+                    <span>Jejak Mouse: <strong id="cursor-state-text">ON</strong></span>
+                </button>
+
+                <!-- Toggle Light / Dark Mode -->
+                <button id="toggle-theme-btn" class="btn" aria-label="Ganti Mode Terang atau Gelap" title="Mode Terang / Gelap">
+                    <span id="theme-icon" aria-hidden="true">🌙</span>
+                    <span id="theme-label" style="display:none;">Gelap</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Backdrop Sidebar Mobile -->
+    <div id="sidebar-backdrop" class="sidebar-backdrop"></div>
+
+    <!-- Main App Shell -->
+    <div class="app-shell">
+        <!-- Sidebar Navigasi E-Book -->
+        <aside id="sidebar" class="sidebar" aria-label="Daftar Isi E-Book">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.85rem;" class="mobile-only-btn">
+                <strong style="font-size:0.9rem;">Daftar Bagian E-Book</strong>
+                <button id="close-sidebar-btn" class="btn" style="min-height:34px;padding:0.25rem 0.6rem;">✕</button>
+            </div>
+
+            <p class="nav-label">Navigasi Modul • Pertemuan 1</p>
+            <nav id="toc-nav" class="nav-list">
+                <a href="#sampul" class="nav-item active"><span class="nav-num">0</span>Sampul & Deep Learning</a>
+                <a href="#bab-1" class="nav-item"><span class="nav-num">1</span>Konsep & Mode Integrasi</a>
+                <a href="#bab-2" class="nav-item"><span class="nav-num">2</span>Word + Excel (Mail Merge & Link)</a>
+                <a href="#bab-3" class="nav-item"><span class="nav-num">3</span>Excel + Slide & Kasus Nyata</a>
+                <a href="#simulasi-section" class="nav-item"><span class="nav-num">4</span>2 Simulasi Interaktif</a>
+                <a href="#lkpd-section" class="nav-item"><span class="nav-num">5</span>Diskusi Mandiri & Kelompok</a>
+                <a href="#analisis-soal" class="nav-item"><span class="nav-num">6</span>Analisis Kisi-Kisi Soal</a>
+                <a href="#latihan-20-soal" class="nav-item"><span class="nav-num">7</span>Latihan 20 Soal Interaktif</a>
+            </nav>
+
+            <div class="teacher-box">
+                <span class="nav-label" style="margin-bottom:0.2rem;color:var(--primary);">Identitas Pengajar</span>
+                <div style="font-weight:800;font-size:0.9rem;">Elmeida Zia Zenobia, S.Kom.</div>
+                <div style="font-size:0.78rem;color:var(--text-muted);margin-top:0.15rem;">Guru Informatika • SMAN 1 Cibatu</div>
+                <div style="font-size:0.74rem;color:var(--secondary);font-weight:600;margin-top:0.45rem;">Purwakarta, Jawa Barat</div>
+            </div>
+        </aside>
+
+        <!-- Konten Utama E-Book -->
+        <main class="content-column">
+
+            <!-- ===============================================================
+                 BAGIAN 0: SAMPUL & PENDEKATAN DEEP LEARNING
+            =============================================================== -->
+            <section id="sampul" class="hero-card">
+                <div class="hero-grid">
+                    <div>
+                        <span class="pill-chip">💻 INFORMATIKA KELAS X (FASE E) • PERTEMUAN 1 • DEEP LEARNING</span>
+                        <h1 class="hero-title">
+                            Integrasi Antar Aplikasi Office: <span class="hero-gradient-text">Bekerja Cerdas, Cepat & Sinkron</span>
+                        </h1>
+                        <p style="color:#dbeafe;font-size:0.95rem;max-width:62ch;">
+                            Pelajari bagaimana pengolah kata (<em>Word Processor</em>), lembar kerja (<em>Spreadsheet</em>), dan presentasi (<em>Presentation</em>) dihubungkan secara otomatis melalui <em>Mail Merge</em>, <em>Linked Object</em>, dan <em>Embedding</em> untuk menyelesaikan pekerjaan administratif sekolah dan organisasi tanpa menyalin ulang secara manual.
+                        </p>
+
+                        <div class="hero-meta-grid">
+                            <div class="hero-meta-box">
+                                <span class="hero-meta-label">Satuan Pendidikan</span>
+                                <span class="hero-meta-val">SMAN 1 Cibatu</span>
+                            </div>
+                            <div class="hero-meta-box">
+                                <span class="hero-meta-label">Guru Mata Pelajaran</span>
+                                <span class="hero-meta-val">Elmeida Zia Zenobia, S.Kom.</span>
+                            </div>
+                            <div class="hero-meta-box">
+                                <span class="hero-meta-label">Fokus Pertemuan 1</span>
+                                <span class="hero-meta-val">Mail Merge & Tautan Dinamis</span>
+                            </div>
+                        </div>
+
+                        <div style="display:flex;flex-wrap:wrap;gap:0.65rem;">
+                            <a href="#bab-1" class="btn btn-primary">Mulai Eksplorasi Materi →</a>
+                            <a href="#simulasi-section" class="btn" style="background:rgba(255,255,255,0.12);color:#fff;border-color:rgba(255,255,255,0.24);">Buka Simulator Interaktif</a>
+                        </div>
+                    </div>
+
+                    <!-- Grafis SVG Ilustrasi Integrasi Word - Excel - Slide -->
+                    <div style="display:flex;justify-content:center;">
+                        <svg viewBox="0 0 320 250" width="100%" style="max-width:320px;height:auto;" role="img" aria-label="Diagram integrasi antara aplikasi Word, Excel, dan Presentation">
+                            <rect x="10" y="10" width="300" height="230" rx="18" fill="rgba(15,23,42,0.55)" stroke="rgba(148,163,184,0.3)" stroke-width="1.5"/>
+                            <!-- Node Spreadsheet (Excel) -->
+                            <rect x="28" y="34" width="110" height="72" rx="12" fill="#065f46" stroke="#34d399" stroke-width="2"/>
+                            <text x="83" y="62" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="bold">SPREADSHEET</text>
+                            <text x="83" y="82" text-anchor="middle" fill="#a7f3d0" font-size="10">Data & Tabel Induk</text>
+
+                            <!-- Node Word Processor -->
+                            <rect x="182" y="34" width="110" height="72" rx="12" fill="#1e40af" stroke="#60a5fa" stroke-width="2"/>
+                            <text x="237" y="62" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="bold">WORD DOCS</text>
+                            <text x="237" y="82" text-anchor="middle" fill="#bfdbfe" font-size="10">Mail Merge & Surat</text>
+
+                            <!-- Node Presentation (Slide) -->
+                            <rect x="105" y="152" width="110" height="70" rx="12" fill="#5b21b6" stroke="#c4b5fd" stroke-width="2"/>
+                            <text x="160" y="180" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="bold">SLIDE / PPT</text>
+                            <text x="160" y="200" text-anchor="middle" fill="#ddd6fe" font-size="10">Grafik & Ringkasan</text>
+
+                            <!-- Konektor Garis Tautan -->
+                            <line x1="138" y1="70" x2="182" y2="70" stroke="#5eead4" stroke-width="2.5" stroke-dasharray="5,4"/>
+                            <line x1="92" y1="106" x2="140" y2="152" stroke="#93c5fd" stroke-width="2.5" stroke-dasharray="5,4"/>
+                            <line x1="228" y1="106" x2="180" y2="152" stroke="#c4b5fd" stroke-width="2.5" stroke-dasharray="5,4"/>
+                            <circle cx="160" cy="70" r="5" fill="#fde047"/>
+                            <circle cx="116" cy="129" r="5" fill="#fde047"/>
+                            <circle cx="204" cy="129" r="5" fill="#fde047"/>
+                        </svg>
+                    </div>
+                </div>
+
+                <!-- 3 Pilar Deep Learning -->
+                <div class="deep-learning-strip">
+                    <div class="dl-card">
+                        <div class="dl-title">🧘 Mindful Learning</div>
+                        <p class="dl-text">
+                            Melatih ketelitian dan kesadaran penuh sebelum bekerja: merancang struktur data yang rapi dan memeriksa tautan dokumen agar terhindar dari kesalahan ketik berulang (*human error*).
+                        </p>
+                    </div>
+                    <div class="dl-card">
+                        <div class="dl-title">🔗 Meaningful Learning</div>
+                        <p class="dl-text">
+                            Mengaitkan fitur integrasi office langsung pada kebutuhan nyata di SMAN 1 Cibatu: mencetak sertifikat lomba/undangan rapat wali murid massal serta memperbarui grafik nilai kelas secara otomatis.
+                        </p>
+                    </div>
+                    <div class="dl-card">
+                        <div class="dl-title">⚡ Joyful Learning</div>
+                        <p class="dl-text">
+                            Belajar secara aktif dan menyenangkan lewat simulasi <em>Mail Merge</em> dan alur integrasi aplikasi secara langsung, diskusi studi kasus, dan 20 soal interaktif multi-format.
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===============================================================
+                 BAB 1: KONSEP INTEGRASI & PERBEDAAN MODE TAUTAN
+            =============================================================== -->
+            <section id="bab-1" class="section-card">
+                <div class="section-head">
+                    <span class="section-kicker">Bab 1 • Fondasi Integrasi Aplikasi Office</span>
+                    <h2 class="section-title">Mengapa Perlu Integrasi Antar Aplikasi Office?</h2>
+                </div>
+
+                <p>
+                    Dalam praktik perkantoran modern, kegiatan akademik, maupun kepanitiaan sekolah, satu pekerjaan jarang diselesaikan hanya oleh satu jenis perangkat lunak. Pengolahan angka dan daftar data paling efisien dilakukan di <strong>Spreadsheet</strong> (seperti Microsoft Excel atau LibreOffice Calc), penyusunan surat resmi dan laporan naratif dilakukan di <strong>Word Processor</strong> (seperti Microsoft Word atau LibreOffice Writer), sedangkan penyajian visual ringkas dilakukan di <strong>Presentation</strong> (seperti PowerPoint atau Impress).
+                </p>
+
+                <div class="callout-analogy">
+                    <strong>💡 Analogi Sederhana: "Dapur Pusat & Cabang Restoran"</strong>
+                    <p style="margin-top:0.35rem;">
+                        Bayangkan sebuah <strong>Spreadsheet</strong> sebagai <em>dapur pusat</em> yang menyimpan resep dan stok bahan baku utama. Jika kamu menyalin data dengan <code>Copy - Paste</code> biasa (statis), itu seperti mencatat resep di secarik kertas: saat resep utama di dapur berubah, catatan kertasmu tetap lama dan berisiko keliru. Sebaliknya, <strong>Tautan Dinamis (Link)</strong> dan <strong>Mail Merge</strong> menghubungkan dokumen keluaran ke sumber data utama sehingga pembaruan data dapat tersinkronisasi atau dipersonalisasi secara otomatis.
+                    </p>
+                </div>
+
+                <h3>1.1 Perbedaan Static Copy, Embed, Link (Tautan Dinamis), dan Mail Merge</h3>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Metode</th>
+                                <th>Cara Kerja</th>
+                                <th>Jika File Sumber Diubah</th>
+                                <th>Kelebihan & Keterbatasan</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Static Paste</strong><br><span style="font-size:0.76rem;color:var(--text-soft);">(Salin Biasa)</span></td>
+                                <td>Menyalin salinan mentah/gambar/teks tanpa keterkaitan ke file asal.</td>
+                                <td>Dokumen tujuan <strong>tidak ikut berubah</strong>.</td>
+                                <td>Sederhana dan aman jika data memang harus dibekukan, tetapi rawan tidak sinkron saat data direvisi.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Embed</strong><br><span style="font-size:0.76rem;color:var(--text-soft);">(Menanamkan Objek)</span></td>
+                                <td>Objek (tabel/grafik/file) ditanamkan salinannya di dalam dokumen tujuan.</td>
+                                <td>Perubahan pada file sumber luar <strong>tidak otomatis</strong> mengubah objek yang sudah tertanam.</td>
+                                <td>Dokumen mandiri mudah dikirim tanpa membawa file sumber, namun ukuran file bisa membengkak.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Link / Tautan</strong><br><span style="font-size:0.76rem;color:var(--text-soft);">(Paste Link)</span></td>
+                                <td>Menyimpan referensi/alamat tautan ke objek pada file sumber eksternal.</td>
+                                <td>Dapat diperbarui (<em>Update Link</em>) agar <strong>sinkron</strong> dengan perubahan data sumber.</td>
+                                <td>Data selalu mutakhir; namun file sumber harus tetap ada dan path/lokasi folder terjaga.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Mail Merge</strong><br><span style="font-size:0.76rem;color:var(--text-soft);">(Surat Massal)</span></td>
+                                <td>Menggabungkan satu <em>dokumen utama</em> (template) dengan <em>sumber data</em> (daftar penerima per baris).</td>
+                                <td>Jika baris data penerima diperbarui/ditambah, hasil merge dapat di-<em>preview</em> dan dicetak ulang.</td>
+                                <td>Sangat cepat membuat puluhan hingga ribuan surat, sertifikat, atau label yang terpersonalisasi.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- ===============================================================
+                 BAB 2: INTEGRASI WORD + EXCEL (MAIL MERGE & LINK)
+            =============================================================== -->
+            <section id="bab-2" class="section-card">
+                <div class="section-head">
+                    <span class="section-kicker">Bab 2 • Word Processor + Spreadsheet</span>
+                    <h2 class="section-title">Mail Merge & Penyisipan Data/Grafik ke Dokumen</h2>
+                </div>
+
+                <h3>2.1 Alur Langkah Mail Merge (Surat Massal / Sertifikat)</h3>
+                <p>
+                    Misalnya panitia kegiatan OSIS / MPK SMAN 1 Cibatu ingin menerbitkan 60 sertifikat peserta <em>Workshop Literasi Digital</em>. Daripada mengetik nama, NIS, dan predikat satu per satu, kita cukup menyiapkan tabel data di Spreadsheet lalu menghubungkannya ke template sertifikat di Word Processor melalui 4 langkah utama:
+                </p>
+
+                <div class="grid-2" style="margin-top:0.85rem;">
+                    <div class="info-box">
+                        <strong>Langkah 1: Siapkan Sumber Data (Data Source)</strong>
+                        <p style="font-size:0.85rem;margin-top:0.3rem;">
+                            Buat tabel rapi di Spreadsheet dengan baris pertama sebagai <strong>Header Kolom</strong> tanpa sel kosong/tergabung berantakan, misalnya: <code>Nama_Siswa</code>, <code>NIS</code>, <code>Kelas</code>, dan <code>Predikat</code>.
+                        </p>
+                    </div>
+                    <div class="info-box">
+                        <strong>Langkah 2: Pilih Penerima (Select Recipients)</strong>
+                        <p style="font-size:0.85rem;margin-top:0.3rem;">
+                            Pada tab <em>Mailings</em> → <em>Select Recipients</em> → <em>Use an Existing List</em>, pilih file Spreadsheet dan <em>sheet</em>/tabel yang berisi daftar penerima. Kamu juga bisa memfilter penerima tertentu.
+                        </p>
+                    </div>
+                    <div class="info-box">
+                        <strong>Langkah 3: Sisipkan Merge Field & Pratinjau</strong>
+                        <p style="font-size:0.85rem;margin-top:0.3rem;">
+                            Letakkan kursor di posisi yang diinginkan pada dokumen utama, klik <em>Insert Merge Field</em> (misal <code>&lt;&lt;Nama_Siswa&gt;&gt;</code>), lalu aktifkan <em>Preview Results</em> untuk memastikan tidak ada salah posisi atau tanda baca yang janggal.
+                        </p>
+                    </div>
+                    <div class="info-box">
+                        <strong>Langkah 4: Finish & Merge (Cetak / Dokumen Baru)</strong>
+                        <p style="font-size:0.85rem;margin-top:0.3rem;">
+                            Setelah hasil pratinjau valid, klik <em>Finish &amp; Merge</em> untuk mencetak langsung, mengirim email, atau menghasilkan dokumen gabungan siap cetak.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="callout-tip">
+                    <strong>🔍 Mindful Check Sebelum Finish &amp; Merge:</strong>
+                    <p style="margin-top:0.3rem;">
+                        Selalu periksa huruf kapital, spasi setelah tanda koma/titik dua, dan panjang teks terpanjang (misalnya nama siswa terpanjang) pada mode <em>Preview Results</em> agar tata letak baris tidak terpotong atau turun tidak rapi.
+                    </p>
+                </div>
+
+                <h3>2.2 Menyisipkan Tabel & Grafik Spreadsheet ke Word Processor</h3>
+                <p>
+                    Saat menyusun laporan praktikum atau laporan kegiatan ke dokumen pengolah kata, kamu dapat menyalin tabel atau grafik dari Spreadsheet menggunakan <strong>Paste Special</strong>. Pilih opsi <strong>Link &amp; Keep Source Formatting</strong> (atau tautan objek) apabila angka/grafik pada tabel Spreadsheet masih berpotensi berubah sebelum laporan difinalisasi.
+                </p>
+            </section>
+
+            <!-- ===============================================================
+                 BAB 3: INTEGRASI EXCEL + SLIDE & CONTOH KASUS NYATA
+            =============================================================== -->
+            <section id="bab-3" class="section-card">
+                <div class="section-head">
+                    <span class="section-kicker">Bab 3 • Spreadsheet + Presentation & Studi Kasus</span>
+                    <h2 class="section-title">Sinkronisasi Slide Presentasi & Contoh Kasus Sehari-hari</h2>
+                </div>
+
+                <p>
+                    Dalam presentasi proyek atau laporan pertanggungjawaban kegiatan, grafik dari Spreadsheet sering ditempatkan pada slide presentasi. Memahami perbedaan antara menyisipkan sebagai <strong>gambar/salinan statis</strong> dan <strong>tautan (linked object)</strong> membantu menjaga konsistensi data saat presentasi diperbarui.
+                </p>
+
+                <div class="grid-2" style="margin-top:0.75rem;">
+                    <div class="info-box">
+                        <strong style="color:var(--primary);">📊 Grafik Terhubung (Linked Chart)</strong>
+                        <p style="font-size:0.85rem;margin-top:0.3rem;">
+                            Cocok saat data rekap masih berjalan (misalnya rekap kehadiran atau donasi kegiatan). Ketika data di file Spreadsheet diubah dan disimpan, grafik pada slide dapat diperbarui sehingga tampilan visual selalu sesuai dengan angka terbaru.
+                        </p>
+                    </div>
+                    <div class="info-box">
+                        <strong style="color:var(--secondary);">🖼️ Salinan Statis / Gambar (Static Object)</strong>
+                        <p style="font-size:0.85rem;margin-top:0.3rem;">
+                            Cocok ketika slide akan dikirim ke komputer lain tanpa menyertakan file sumber terpisah atau ketika data sudah final dan tidak boleh berubah lagi.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="callout-analogy" style="margin-top:1.1rem;">
+                    <strong>📌 Contoh Kasus Sederhana di Lingkungan Sekolah</strong>
+                    <p style="margin-top:0.35rem;">
+                        <strong>Skenario:</strong> Wali kelas X di SMAN 1 Cibatu menyiapkan surat pemberitahuan pendampingan akademik dan slide evaluasi capaian belajar. Daftar siswa (Nama, NIS, Kelas, Status Pendampingan, dan Rata-Rata Nilai) dikelola di satu tabel Spreadsheet. Dari tabel yang sama:
+                    </p>
+                    <ul style="margin:0.4rem 0 0 1.2rem;font-size:0.88rem;">
+                        <li><strong>Word Processor (Mail Merge)</strong> menghasilkan surat pemberitahuan yang dipersonalisasi untuk tiap siswa/wali murid.</li>
+                        <li><strong>Presentation (Slide)</strong> menampilkan grafik rata-rata nilai per kelas yang sinkron dengan rekap Spreadsheet.</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- ===============================================================
+                 BAGIAN 4: DUA SIMULASI INTERAKTIF
+            =============================================================== -->
+            <section id="simulasi-section" class="section-card">
+                <div class="section-head">
+                    <span class="section-kicker">Laboratorium Virtual • Joyful & Meaningful Learning</span>
+                    <h2 class="section-title">Simulasi Interaktif Integrasi Aplikasi Office</h2>
+                </div>
+
+                <!-- ---------------- SIMULASI 1 ---------------- -->
+                <div class="sim-panel" style="margin-bottom:1.75rem;">
+                    <span class="sim-badge">🧪 SIMULASI 1 • MAIL MERGE & STATIC VS DYNAMIC LINK</span>
+                    <h3 style="color:#ffffff;font-size:1.25rem;margin-bottom:0.35rem;">Simulator Mail Merge &amp; Tautan Data Dinamis</h3>
+                    <p style="color:#cbd5e1;font-size:0.85rem;margin-bottom:1.1rem;">
+                        Pilih baris penerima dari tabel data sumber, ubah nilai/predikat/kegiatan secara langsung, dan bandingkan perilaku <strong>Dynamic Link (Sinkron)</strong> vs <strong>Static Copy (Beku)</strong> pada pratinjau dokumen!
+                    </p>
+
+                    <div class="grid-2" style="gap:1.15rem;align-items:start;">
+                        <!-- Kolom Kiri: Tabel Sumber Data & Editor -->
+                        <div class="sim-surface">
+                            <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;margin-bottom:0.65rem;">
+                                <strong style="font-size:0.88rem;color:#93c5fd;">1. Sumber Data (Spreadsheet)</strong>
+                                <button id="reset-sim1-btn" class="btn" style="min-height:32px;padding:0.25rem 0.65rem;font-size:0.75rem;">Reset Data</button>
+                            </div>
+
+                            <div class="table-wrap" style="margin-top:0;background:#0f172a;">
+                                <table style="font-size:0.78rem;">
+                                    <thead>
+                                        <tr>
+                                            <th>Pilih</th>
+                                            <th>Nama</th>
+                                            <th>Kelas</th>
+                                            <th>Nilai</th>
+                                            <th>Predikat</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="sim1-table-body"></tbody>
+                                </table>
+                            </div>
+
+                            <div style="margin-top:0.85rem;padding-top:0.75rem;border-top:1px solid rgba(148,163,184,0.2);">
+                                <strong style="font-size:0.84rem;color:#5eead4;display:block;margin-bottom:0.5rem;">
+                                    Edit Baris Terpilih (Uji Perubahan Data):
+                                </strong>
+                                <div class="grid-2" style="gap:0.6rem;">
+                                    <div>
+                                        <label for="sim1-edit-nama" style="font-size:0.74rem;color:#cbd5e1;display:block;margin-bottom:0.2rem;">Nama Penerima</label>
+                                        <input id="sim1-edit-nama" type="text" class="sim-input">
+                                    </div>
+                                    <div>
+                                        <label for="sim1-edit-kelas" style="font-size:0.74rem;color:#cbd5e1;display:block;margin-bottom:0.2rem;">Kelas</label>
+                                        <input id="sim1-edit-kelas" type="text" class="sim-input">
+                                    </div>
+                                    <div>
+                                        <label for="sim1-edit-nilai" style="font-size:0.74rem;color:#cbd5e1;display:block;margin-bottom:0.2rem;">Skor Proyek (0–100)</label>
+                                        <input id="sim1-edit-nilai" type="number" min="0" max="100" class="sim-input">
+                                    </div>
+                                    <div>
+                                        <label for="sim1-edit-kegiatan" style="font-size:0.74rem;color:#cbd5e1;display:block;margin-bottom:0.2rem;">Nama Kegiatan</label>
+                                        <input id="sim1-edit-kegiatan" type="text" class="sim-input">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Kolom Kanan: Preview Mail Merge & Perbandingan Link -->
+                        <div class="sim-surface" style="display:flex;flex-direction:column;gap:0.85rem;">
+                            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.5rem;">
+                                <strong style="font-size:0.88rem;color:#fde047;">2. Preview Results (Word Mail Merge)</strong>
+                                <div style="display:flex;gap:0.35rem;">
+                                    <button id="sim1-prev-row" class="btn" style="min-height:32px;padding:0.25rem 0.6rem;font-size:0.75rem;">◀ Prev</button>
+                                    <button id="sim1-next-row" class="btn" style="min-height:32px;padding:0.25rem 0.6rem;font-size:0.75rem;">Next ▶</button>
+                                </div>
+                            </div>
+
+                            <div class="certificate-preview">
+                                <div style="font-size:0.68rem;font-weight:800;letter-spacing:0.08em;color:#2563eb;text-transform:uppercase;">
+                                    Sertifikat Apresiasi • SMAN 1 Cibatu
+                                </div>
+                                <div style="font-size:0.82rem;color:#475569;margin-top:0.35rem;">Diberikan dengan bangga kepada:</div>
+                                <div id="cert-nama" style="font-family:var(--font-display);font-size:1.25rem;font-weight:800;color:#0f172a;margin:0.15rem 0;">—</div>
+                                <div id="cert-kelas" style="font-size:0.82rem;color:#334155;font-weight:600;">Kelas —</div>
+                                <p style="font-size:0.82rem;color:#1e293b;margin-top:0.55rem;">
+                                    Atas partisipasi pada <strong id="cert-kegiatan">—</strong> dengan capaian skor <strong id="cert-nilai">—</strong> (Predikat: <strong id="cert-predikat">—</strong>).
+                                </p>
+                            </div>
+
+                            <!-- Perbandingan Static vs Dynamic Link -->
+                            <div style="background:rgba(30,41,59,0.85);border:1px solid rgba(148,163,184,0.25);border-radius:12px;padding:0.8rem;">
+                                <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.4rem;margin-bottom:0.45rem;">
+                                    <span style="font-size:0.78rem;font-weight:700;color:#93c5fd;">Perbandingan Objek Tertaut (Skor Terpilih):</span>
+                                    <button id="sim1-capture-static" class="btn btn-soft" style="min-height:30px;padding:0.2rem 0.6rem;font-size:0.72rem;">Bekukan Static Copy</button>
+                                </div>
+                                <div class="grid-2" style="gap:0.6rem;font-size:0.78rem;">
+                                    <div style="padding:0.55rem 0.7rem;border-radius:8px;background:rgba(16,185,129,0.14);border:1px solid rgba(16,185,129,0.35);">
+                                        <div style="color:#6ee7b7;font-weight:700;">Dynamic Link (Sinkron)</div>
+                                        <div id="sim1-dynamic-val" style="font-size:1rem;font-weight:800;color:#ffffff;margin-top:0.15rem;">Skor: —</div>
+                                    </div>
+                                    <div style="padding:0.55rem 0.7rem;border-radius:8px;background:rgba(245,158,11,0.14);border:1px solid rgba(245,158,11,0.35);">
+                                        <div style="color:#fcd34d;font-weight:700;">Static Copy (Tersalin Awal)</div>
+                                        <div id="sim1-static-val" style="font-size:1rem;font-weight:800;color:#ffffff;margin-top:0.15rem;">Skor: —</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ---------------- SIMULASI 2 ---------------- -->
+                <div class="sim-panel">
+                    <span class="sim-badge">🧭 SIMULASI 2 • ALUR INTEGRASI WORD – EXCEL – SLIDE</span>
+                    <h3 style="color:#ffffff;font-size:1.25rem;margin-bottom:0.35rem;">Simulator Alur Integrasi Aplikasi Office</h3>
+                    <p style="color:#cbd5e1;font-size:0.85rem;margin-bottom:1.1rem;">
+                        Pilih skenario tugas sekolah, lalu klik langkah-langkah di bawah secara berurutan dari tahap awal hingga akhir untuk menguji alur integrasi yang benar!
+                    </p>
+
+                    <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.6rem;margin-bottom:1rem;">
+                        <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+                            <label for="sim2-scenario" style="font-size:0.82rem;font-weight:700;color:#93c5fd;">Pilih Skenario:</label>
+                            <select id="sim2-scenario" class="sim-select" style="width:auto;min-width:250px;">
+                                <option value="mailmerge">Skenario A: Undangan &amp; Sertifikat Massal (Excel → Word)</option>
+                                <option value="chartlink">Skenario B: Laporan Grafik Nilai Dinamis (Excel → Slide)</option>
+                            </select>
+                        </div>
+                        <button id="sim2-reset-btn" class="btn" style="min-height:36px;padding:0.35rem 0.75rem;font-size:0.78rem;">Ulangi Urutan</button>
+                    </div>
+
+                    <div class="grid-2" style="gap:1.15rem;align-items:start;">
+                        <!-- Pilihan Langkah Acak -->
+                        <div class="sim-surface">
+                            <strong style="font-size:0.86rem;color:#5eead4;display:block;margin-bottom:0.6rem;">
+                                Klik Langkah Sesuai Urutan Logis:
+                            </strong>
+                            <div id="sim2-steps-pool" style="display:flex;flex-direction:column;gap:0.45rem;"></div>
+                        </div>
+
+                        <!-- Papan Urutan Terpilih & Umpan Balik -->
+                        <div class="sim-surface">
+                            <strong style="font-size:0.86rem;color:#fde047;display:block;margin-bottom:0.6rem;">
+                                Urutan Alur yang Kamu Susun:
+                            </strong>
+                            <div id="sim2-sequence-list" style="display:flex;flex-direction:column;gap:0.45rem;min-height:140px;margin-bottom:0.75rem;">
+                                <div style="color:#94a3b8;font-size:0.82rem;font-style:italic;">Belum ada langkah yang dipilih. Klik langkah di sebelah kiri.</div>
+                            </div>
+                            <div id="sim2-feedback" style="padding:0.75rem 0.9rem;border-radius:10px;background:rgba(30,41,59,0.9);border:1px solid rgba(148,163,184,0.25);font-size:0.82rem;color:#e2e8f0;">
+                                Status: Menunggu penyusunan urutan langkah integrasi.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===============================================================
+                 BAGIAN 5: DISKUSI MANDIRI & KELOMPOK (LKPD INTERAKTIF)
+            =============================================================== -->
+            <section id="lkpd-section" class="section-card">
+                <div class="section-head">
+                    <span class="section-kicker">Bagian 5 • Lembar Kerja Peserta Didik (LKPD)</span>
+                    <h2 class="section-title">Diskusi Mandiri &amp; Kelompok (Deep Learning)</h2>
+                </div>
+
+                <div class="lkpd-grid-3" style="margin-bottom:1rem;">
+                    <div>
+                        <label for="lkpd-nama" class="field-label">Nama / Kelompok</label>
+                        <input id="lkpd-nama" type="text" class="form-control lkpd-watch" placeholder="Contoh: Kelompok 2 — Rafa, Nabila, Dimas">
+                    </div>
+                    <div>
+                        <label for="lkpd-kelas" class="field-label">Kelas</label>
+                        <input id="lkpd-kelas" type="text" class="form-control lkpd-watch" placeholder="Contoh: X-3">
+                    </div>
+                    <div>
+                        <label for="lkpd-topik" class="field-label">Sesi / Pertemuan</label>
+                        <input id="lkpd-topik" type="text" class="form-control lkpd-watch" value="Pertemuan 1 • Integrasi Aplikasi Office">
+                    </div>
+                </div>
+
+                <div style="margin-bottom:1rem;">
+                    <div style="display:flex;justify-content:space-between;font-size:0.78rem;font-weight:700;color:var(--text-muted);">
+                        <span>Progres Pengisian LKPD (Tersimpan Otomatis di Browser)</span>
+                        <span id="lkpd-progress-label">0%</span>
+                    </div>
+                    <div class="lkpd-progress-bar">
+                        <div id="lkpd-progress-fill" class="lkpd-progress-fill"></div>
+                    </div>
+                </div>
+
+                <div class="lkpd-grid">
+                    <div class="info-box">
+                        <label for="lkpd-mandiri-1" class="field-label">
+                            1. Diskusi Mandiri (Mindful Learning):
+                        </label>
+                        <p style="font-size:0.82rem;color:var(--text-muted);margin-bottom:0.5rem;">
+                            Mengapa merapikan struktur kolom pada tabel Spreadsheet (misalnya memisahkan kolom <em>Nama</em> dan <em>Kelas</em>, serta menghindari <em>merge cell</em> pada baris judul data) sangat menentukan keberhasilan <em>Mail Merge</em>?
+                        </p>
+                        <textarea id="lkpd-mandiri-1" class="form-control lkpd-watch" placeholder="Tuliskan jawaban mandirimu..."></textarea>
+                    </div>
+
+                    <div class="info-box">
+                        <label for="lkpd-kelompok-1" class="field-label">
+                            2. Diskusi Kelompok (Meaningful Learning — Studi Kasus Sekolah):
+                        </label>
+                        <p style="font-size:0.82rem;color:var(--text-muted);margin-bottom:0.5rem;">
+                            Panitia Bulan Bahasa SMAN 1 Cibatu akan mencetak 120 sertifikat lomba dan menampilkan grafik jumlah peserta per cabang lomba pada slide pembukaan. Jelaskan pembagian peran aplikasi (Spreadsheet, Word Processor, Presentation) serta kapan sebaiknya memakai <em>Linked Object</em> vs <em>Static Image</em>!
+                        </p>
+                        <textarea id="lkpd-kelompok-1" class="form-control lkpd-watch" placeholder="Tuliskan hasil diskusi kelompok kalian..."></textarea>
+                    </div>
+
+                    <div class="info-box">
+                        <label for="lkpd-kelompok-2" class="field-label">
+                            3. Analisis Risiko &amp; Solusi Kelompok:
+                        </label>
+                        <p style="font-size:0.82rem;color:var(--text-muted);margin-bottom:0.5rem;">
+                            Apa yang terjadi jika file sumber Spreadsheet dipindahkan ke folder lain atau diubah namanya setelah tautan (<em>link</em>) dibuat pada dokumen laporan/slide? Bagaimana cara mencegah atau memperbaikinya?
+                        </p>
+                        <textarea id="lkpd-kelompok-2" class="form-control lkpd-watch" placeholder="Tuliskan analisis risiko dan solusi kelompok..."></textarea>
+                    </div>
+
+                    <div class="info-box">
+                        <label for="lkpd-refleksi" class="field-label">
+                            4. Refleksi Akhir Pembelajaran:
+                        </label>
+                        <p style="font-size:0.82rem;color:var(--text-muted);margin-bottom:0.5rem;">
+                            Satu keterampilan integrasi aplikasi office yang paling ingin kamu terapkan minggu ini untuk membantu tugas sekolah atau organisasi adalah...
+                        </p>
+                        <textarea id="lkpd-refleksi" class="form-control lkpd-watch" placeholder="Tuliskan refleksi belajarmu..."></textarea>
+                    </div>
+                </div>
+
+                <div class="q-actions no-print" style="margin-top:1rem;">
+                    <button id="copy-lkpd-btn" class="btn btn-primary">📋 Salin Ringkasan Jawaban</button>
+                    <button id="download-lkpd-btn" class="btn btn-secondary">⬇️ Unduh Ringkasan (.TXT)</button>
+                    <button id="print-lkpd-btn" class="btn">🖨️ Cetak Halaman</button>
+                </div>
+            </section>
+
+            <!-- ===============================================================
+                 BAGIAN 6: ANALISIS SEBELUM MEMBUAT SOAL (KISI-KISI & TELAAH)
+            =============================================================== -->
+            <section id="analisis-soal" class="section-card">
+                <div class="section-head">
+                    <span class="section-kicker">Bagian 6 • Telaah Kurikulum &amp; Blueprint Asesmen</span>
+                    <h2 class="section-title">Analisis Sebelum Membuat 20 Soal Latihan</h2>
+                </div>
+
+                <p>
+                    Sebelum menyusun 20 soal latihan interaktif, dilakukan analisis perancangan asesmen agar butir soal selaras dengan capaian pembelajaran <strong>Informatika Kelas X (Fase E)</strong> Pertemuan 1, menguji tingkat berpikir secara berjenjang, dan menggunakan format yang variatif.
+                </p>
+
+                <div class="analysis-panel">
+                    <h3 style="font-size:1rem;margin-bottom:0.75rem;">A. Distribusi Tipe Soal &amp; Jenjang Kognitif (Total = 20 Soal)</h3>
+                    <div class="table-wrap" style="margin-top:0;">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Tipe Soal</th>
+                                    <th>Jumlah</th>
+                                    <th>Nomor Soal</th>
+                                    <th>Level Kognitif (C1–C5)</th>
+                                    <th>Fokus Materi yang Diukur</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>Single Choice</strong> (A–E)</td>
+                                    <td>6 Soal</td>
+                                    <td>No. 1 – 6</td>
+                                    <td>C1 – C4 (LOTS &amp; MOTS)</td>
+                                    <td>Konsep integrasi, perbedaan static vs link/embed, alur <em>Mail Merge</em>, dan penggunaan <em>Paste Link</em>.</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Multiple Choice</strong> (PG Kompleks)</td>
+                                    <td>5 Soal</td>
+                                    <td>No. 7 – 11</td>
+                                    <td>C4 – C5 (MOTS &amp; HOTS)</td>
+                                    <td>Keunggulan tautan dinamis, persiapan tabel sumber data, pemanfaatan <em>Mail Merge</em>, dan ketepatan pemilihan mode objek.</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>True or False</strong> (Benar / Salah)</td>
+                                    <td>4 Soal</td>
+                                    <td>No. 12 – 15</td>
+                                    <td>C2 – C4 (MOTS &amp; HOTS)</td>
+                                    <td>Verifikasi konsep <em>Preview Results</em>, dampak perubahan data sumber pada <em>linked object</em> vs <em>static copy</em>, dan peran <em>merge field</em>.</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Drag and Drop</strong> (Menjodohkan)</td>
+                                    <td>5 Soal</td>
+                                    <td>No. 16 – 20</td>
+                                    <td>C3 – C4 (Menerapkan &amp; Menganalisis)</td>
+                                    <td>Menjodohkan istilah/fitur integrasi, urutan langkah <em>Mail Merge</em>, pasangan aplikasi-fungsi, dan solusi kendala tautan.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <h3 style="font-size:1rem;margin-top:1.1rem;margin-bottom:0.5rem;">B. Prinsip Validitas Konten &amp; Penyusunan Distraktor</h3>
+                    <div class="grid-3">
+                        <div class="info-box" style="background:var(--bg-surface);">
+                            <strong style="font-size:0.86rem;color:var(--primary);">1. Kesesuaian Konteks Nyata</strong>
+                            <p style="font-size:0.8rem;color:var(--text-muted);margin-top:0.25rem;">
+                                Soal dikaitkan dengan situasi nyata di sekolah/organisasi (undangan rapat, sertifikat lomba, rekap nilai, dan laporan kegiatan) agar bermakna bagi siswa kelas X.
+                            </p>
+                        </div>
+                        <div class="info-box" style="background:var(--bg-surface);">
+                            <strong style="font-size:0.86rem;color:var(--secondary);">2. Distraktor Logis &amp; Edukatif</strong>
+                            <p style="font-size:0.8rem;color:var(--text-muted);margin-top:0.25rem;">
+                                Pilihan pengecoh dirancang dari miskonsepsi umum (misalnya mengira <em>Static Copy</em> otomatis berubah saat file sumber diedit) sehingga pembahasan meluruskan pemahaman.
+                            </p>
+                        </div>
+                        <div class="info-box" style="background:var(--bg-surface);">
+                            <strong style="font-size:0.86rem;color:var(--accent);">3. Aksesibilitas Interaksi</strong>
+                            <p style="font-size:0.8rem;color:var(--text-muted);margin-top:0.25rem;">
+                                Soal <em>Drag and Drop</em> mendukung seret-lepas (<em>drag &amp; drop</em>) sekaligus klik/sentuh (<em>tap-to-place</em>) agar nyaman di laptop maupun layar sentuh.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===============================================================
+                 BAGIAN 7: LATIHAN 20 SOAL INTERAKTIF (NOMOR 1 - 20)
+            =============================================================== -->
+            <section id="latihan-20-soal" class="section-card">
+                <div class="section-head">
+                    <span class="section-kicker">Bagian 7 • Asesmen Formatif (20 Butir Soal)</span>
+                    <h2 class="section-title">Latihan 20 Soal Interaktif Integrasi Office</h2>
+                </div>
+
+                <!-- Banner Hasil Skor Akhir -->
+                <div id="score-banner" class="score-banner">
+                    <div>
+                        <div style="font-size:0.75rem;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;opacity:0.9;">
+                            Rekapitulasi Nilai Evaluasi
+                        </div>
+                        <div style="font-family:var(--font-display);font-size:1.75rem;font-weight:800;margin-top:0.15rem;">
+                            Skor: <span id="score-value">0</span> / 100 (<span id="score-correct-count">0</span>/20 Benar)
+                        </div>
+                        <p id="score-category" style="font-size:0.86rem;margin-top:0.25rem;color:#f0fdfa;"></p>
+                    </div>
+                    <button id="reset-all-quiz-btn" class="btn" style="background:#ffffff;color:#0f172a;border-color:#ffffff;">
+                        🔄 Ulangi Semua Soal
+                    </button>
+                </div>
+
+                <!-- Container 20 Soal -->
+                <div id="questions-list"></div>
+
+                <!-- Tombol Cek Seluruh Skor -->
+                <div class="q-actions no-print" style="margin-top:1.25rem;padding-top:1rem;border-top:1px solid var(--border-color);justify-content:space-between;">
+                    <span style="font-size:0.82rem;color:var(--text-muted);">
+                        Kamu dapat memeriksa jawaban per soal atau menekan tombol di kanan untuk menghitung nilai total (0–100).
+                    </span>
+                    <button id="check-all-quiz-btn" class="btn btn-primary" style="padding:0.72rem 1.25rem;">
+                        ✅ Periksa Semua 20 Soal &amp; Lihat Skor
+                    </button>
+                </div>
+            </section>
+
+            <footer class="site-footer">
+                <div><strong>E-Book Interaktif Informatika Kelas X (Fase E) • Pertemuan 1: Integrasi Antar Aplikasi Office</strong></div>
+                <div style="margin-top:0.2rem;">Disusun oleh <strong>Elmeida Zia Zenobia, S.Kom.</strong> • <strong>SMAN 1 Cibatu</strong> • Pendekatan Deep Learning</div>
+            </footer>
+        </main>
+    </div>
+
+    <script>
+        (function () {
+            "use strict";
+
+            /* =================================================================
+               0. UTILITAS TOAST
+            ================================================================= */
+            function showToast(message) {
+                const container = document.getElementById("toast-container");
+                if (!container) return;
+                const el = document.createElement("div");
+                el.className = "toast-msg";
+                el.textContent = message;
+                container.appendChild(el);
+                setTimeout(() => {
+                    el.style.opacity = "0";
+                    el.style.transform = "translateY(6px)";
+                    el.style.transition = "all 0.25s ease";
+                    setTimeout(() => el.remove(), 260);
+                }, 2800);
+            }
+
+            /* =================================================================
+               1. EFEK KURSOR / MOUSE INTERAKTIF (DATA-LINK TRAIL & SPOTLIGHT)
+            ================================================================= */
+            const canvas = document.getElementById("data-link-canvas");
+            const ctx = canvas.getContext("2d");
+            const spotlight = document.getElementById("cursor-spotlight");
+            const toggleCursorBtn = document.getElementById("toggle-cursor-btn");
+            const cursorStateText = document.getElementById("cursor-state-text");
+            const cursorDot = document.getElementById("cursor-dot");
+
+            let cursorEffectEnabled = true;
+            let trailNodes = [];
+            let lastSpawnTime = 0;
+
+            function resizeCanvas() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+            window.addEventListener("resize", resizeCanvas);
+            resizeCanvas();
+
+            class DataNode {
+                constructor(x, y) {
+                    this.x = x;
+                    this.y = y;
+                    this.vx = (Math.random() - 0.5) * 0.9;
+                    this.vy = (Math.random() - 0.5) * 0.9;
+                    this.radius = Math.random() * 2.5 + 2;
+                    this.alpha = 0.85;
+                    this.decay = 0.022;
+                }
+                update() {
+                    this.x += this.vx;
+                    this.y += this.vy;
+                    this.alpha -= this.decay;
+                }
+                draw(context, isDark) {
+                    if (this.alpha <= 0) return;
+                    context.save();
+                    context.globalAlpha = Math.max(0, this.alpha);
+                    context.fillStyle = isDark ? "#38bdf8" : "#2563eb";
+                    context.beginPath();
+                    context.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                    context.fill();
+                    context.restore();
+                }
+            }
+
+            function handlePointerMove(x, y) {
+                if (!cursorEffectEnabled) return;
+                spotlight.style.left = x + "px";
+                spotlight.style.top = y + "px";
+
+                const now = performance.now();
+                if (now - lastSpawnTime > 26 && trailNodes.length < 36) {
+                    trailNodes.push(new DataNode(x, y));
+                    lastSpawnTime = now;
+                }
+            }
+
+            window.addEventListener("mousemove", (e) => handlePointerMove(e.clientX, e.clientY));
+            window.addEventListener("touchmove", (e) => {
+                if (e.touches && e.touches[0]) {
+                    handlePointerMove(e.touches[0].clientX, e.touches[0].clientY);
+                }
+            }, { passive: true });
+
+            function renderDataTrail() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                const isDark = document.documentElement.classList.contains("dark");
+
+                if (cursorEffectEnabled && trailNodes.length > 0) {
+                    // Gambar tautan garis (data-link) antar node terdekat
+                    for (let i = 0; i < trailNodes.length; i++) {
+                        for (let j = i + 1; j < trailNodes.length; j++) {
+                            const dx = trailNodes[i].x - trailNodes[j].x;
+                            const dy = trailNodes[i].y - trailNodes[j].y;
+                            const dist = Math.hypot(dx, dy);
+                            if (dist < 85) {
+                                const lineAlpha = Math.min(trailNodes[i].alpha, trailNodes[j].alpha) * (1 - dist / 85) * 0.55;
+                                ctx.save();
+                                ctx.globalAlpha = Math.max(0, lineAlpha);
+                                ctx.strokeStyle = isDark ? "#2dd4bf" : "#0d9488";
+                                ctx.lineWidth = 1.2;
+                                ctx.beginPath();
+                                ctx.moveTo(trailNodes[i].x, trailNodes[i].y);
+                                ctx.lineTo(trailNodes[j].x, trailNodes[j].y);
+                                ctx.stroke();
+                                ctx.restore();
+                            }
+                        }
+                    }
+
+                    for (let i = trailNodes.length - 1; i >= 0; i--) {
+                        trailNodes[i].update();
+                        trailNodes[i].draw(ctx, isDark);
+                        if (trailNodes[i].alpha <= 0) {
+                            trailNodes.splice(i, 1);
+                        }
+                    }
+                }
+                requestAnimationFrame(renderDataTrail);
+            }
+            renderDataTrail();
+
+            toggleCursorBtn.addEventListener("click", () => {
+                cursorEffectEnabled = !cursorEffectEnabled;
+                cursorStateText.textContent = cursorEffectEnabled ? "ON" : "OFF";
+                cursorDot.classList.toggle("off", !cursorEffectEnabled);
+                spotlight.style.opacity = cursorEffectEnabled ? "1" : "0";
+                if (!cursorEffectEnabled) {
+                    trailNodes = [];
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                }
+                showToast("Efek Jejak Mouse: " + (cursorEffectEnabled ? "Aktif" : "Nonaktif"));
+            });
+
+            /* =================================================================
+               2. TEMA TERANG/GELAP, PROGRESS BACA & SIDEBAR NAVIGASI
+            ================================================================= */
+            const themeBtn = document.getElementById("toggle-theme-btn");
+            const themeIcon = document.getElementById("theme-icon");
+
+            function applyTheme(isDark) {
+                document.documentElement.classList.toggle("dark", isDark);
+                themeIcon.textContent = isDark ? "☀️" : "🌙";
+            }
+
+            const savedTheme = localStorage.getItem("inf_cibatu_theme");
+            if (savedTheme === "dark") {
+                applyTheme(true);
+            }
+
+            themeBtn.addEventListener("click", () => {
+                const nextDark = !document.documentElement.classList.contains("dark");
+                applyTheme(nextDark);
+                localStorage.setItem("inf_cibatu_theme", nextDark ? "dark" : "light");
+            });
+
+            // Mobile Sidebar
+            const sidebar = document.getElementById("sidebar");
+            const backdrop = document.getElementById("sidebar-backdrop");
+            const mobileNavBtn = document.getElementById("mobile-nav-btn");
+            const closeSidebarBtn = document.getElementById("close-sidebar-btn");
+
+            function setSidebar(open) {
+                sidebar.classList.toggle("open", open);
+                backdrop.classList.toggle("open", open);
+            }
+
+            mobileNavBtn.addEventListener("click", () => setSidebar(true));
+            closeSidebarBtn.addEventListener("click", () => setSidebar(false));
+            backdrop.addEventListener("click", () => setSidebar(false));
+
+            const navItems = document.querySelectorAll("#toc-nav .nav-item");
+            navItems.forEach((item) => {
+                item.addEventListener("click", () => {
+                    if (window.innerWidth < 1024) setSidebar(false);
+                });
+            });
+
+            // Reading Progress & ScrollSpy
+            const progressFill = document.getElementById("reading-progress");
+            const readBadge = document.getElementById("read-percent-badge");
+            const sections = document.querySelectorAll("main > section[id]");
+
+            window.addEventListener("scroll", () => {
+                const scrollTop = window.scrollY || window.pageYOffset;
+                const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+                const pct = Math.min(100, Math.max(0, Math.round((scrollTop / maxScroll) * 100)));
+                progressFill.style.width = pct + "%";
+                readBadge.textContent = "Baca: " + pct + "%";
+
+                let activeId = "sampul";
+                sections.forEach((sec) => {
+                    if (scrollTop >= sec.offsetTop - 130) {
+                        activeId = sec.id;
+                    }
+                });
+
+                navItems.forEach((link) => {
+                    const targetId = link.getAttribute("href").slice(1);
+                    link.classList.toggle("active", targetId === activeId);
+                });
+            }, { passive: true });
+
+            /* =================================================================
+               3. SIMULASI 1: MAIL MERGE & STATIC VS DYNAMIC LINK
+            ================================================================= */
+            const defaultSimRows = [
+                { nama: "Alya Rahmawati", kelas: "X-1", nilai: 92, kegiatan: "Workshop Literasi Digital" },
+                { nama: "Bagas Pratama", kelas: "X-2", nilai: 84, kegiatan: "Workshop Literasi Digital" },
+                { nama: "Citra Lestari", kelas: "X-3", nilai: 78, kegiatan: "Workshop Literasi Digital" },
+                { nama: "Daffa Kurniawan", kelas: "X-4", nilai: 88, kegiatan: "Workshop Literasi Digital" }
+            ];
+
+            let simRows = JSON.parse(JSON.stringify(defaultSimRows));
+            let selectedRowIdx = 0;
+            let frozenStaticScore = simRows[0].nilai;
+
+            function getPredikat(score) {
+                const n = Number(score);
+                if (isNaN(n)) return "-";
+                if (n >= 90) return "Sangat Baik (A)";
+                if (n >= 80) return "Baik (B)";
+                if (n >= 70) return "Cukup (C)";
+                return "Perlu Pendampingan";
+            }
+
+            const sim1TableBody = document.getElementById("sim1-table-body");
+            const editNama = document.getElementById("sim1-edit-nama");
+            const editKelas = document.getElementById("sim1-edit-kelas");
+            const editNilai = document.getElementById("sim1-edit-nilai");
+            const editKegiatan = document.getElementById("sim1-edit-kegiatan");
+
+            function syncEditorFromSelected() {
+                const row = simRows[selectedRowIdx];
+                editNama.value = row.nama;
+                editKelas.value = row.kelas;
+                editNilai.value = row.nilai;
+                editKegiatan.value = row.kegiatan;
+            }
+
+            function renderSim1() {
+                sim1TableBody.innerHTML = "";
+                simRows.forEach((row, idx) => {
+                    const tr = document.createElement("tr");
+                    if (idx === selectedRowIdx) {
+                        tr.style.background = "rgba(37, 99, 235, 0.28)";
+                    }
+                    tr.innerHTML = `
+                        <td><input type="radio" name="sim1_row" ${idx === selectedRowIdx ? "checked" : ""} aria-label="Pilih baris ${row.nama}"></td>
+                        <td><strong>${row.nama}</strong></td>
+                        <td>${row.kelas}</td>
+                        <td>${row.nilai}</td>
+                        <td>${getPredikat(row.nilai)}</td>
+                    `;
+                    tr.addEventListener("click", () => {
+                        selectedRowIdx = idx;
+                        frozenStaticScore = simRows[idx].nilai;
+                        syncEditorFromSelected();
+                        renderSim1();
+                    });
+                    sim1TableBody.appendChild(tr);
+                });
+
+                const active = simRows[selectedRowIdx];
+                document.getElementById("cert-nama").textContent = active.nama || "(Nama Kosong)";
+                document.getElementById("cert-kelas").textContent = "Kelas: " + (active.kelas || "-");
+                document.getElementById("cert-kegiatan").textContent = active.kegiatan || "-";
+                document.getElementById("cert-nilai").textContent = active.nilai;
+                document.getElementById("cert-predikat").textContent = getPredikat(active.nilai);
+
+                document.getElementById("sim1-dynamic-val").textContent = "Skor: " + active.nilai + " (" + getPredikat(active.nilai) + ")";
+                document.getElementById("sim1-static-val").textContent = "Skor: " + frozenStaticScore + " (" + getPredikat(frozenStaticScore) + ")";
+            }
+
+            [editNama, editKelas, editNilai, editKegiatan].forEach((input) => {
+                input.addEventListener("input", () => {
+                    const row = simRows[selectedRowIdx];
+                    row.nama = editNama.value;
+                    row.kelas = editKelas.value;
+                    const parsed = Number(editNilai.value);
+                    row.nilai = isNaN(parsed) ? 0 : Math.max(0, Math.min(100, parsed));
+                    row.kegiatan = editKegiatan.value;
+                    renderSim1();
+                });
+            });
+
+            document.getElementById("sim1-prev-row").addEventListener("click", () => {
+                selectedRowIdx = (selectedRowIdx - 1 + simRows.length) % simRows.length;
+                frozenStaticScore = simRows[selectedRowIdx].nilai;
+                syncEditorFromSelected();
+                renderSim1();
+            });
+
+            document.getElementById("sim1-next-row").addEventListener("click", () => {
+                selectedRowIdx = (selectedRowIdx + 1) % simRows.length;
+                frozenStaticScore = simRows[selectedRowIdx].nilai;
+                syncEditorFromSelected();
+                renderSim1();
+            });
+
+            document.getElementById("sim1-capture-static").addEventListener("click", () => {
+                frozenStaticScore = simRows[selectedRowIdx].nilai;
+                renderSim1();
+                showToast("Salinan statis diperbarui ke skor saat ini (" + frozenStaticScore + ")");
+            });
+
+            document.getElementById("reset-sim1-btn").addEventListener("click", () => {
+                simRows = JSON.parse(JSON.stringify(defaultSimRows));
+                selectedRowIdx = 0;
+                frozenStaticScore = simRows[0].nilai;
+                syncEditorFromSelected();
+                renderSim1();
+                showToast("Data sumber simulasi dikembalikan ke awal");
+            });
+
+            syncEditorFromSelected();
+            renderSim1();
+
+            /* =================================================================
+               4. SIMULASI 2: ALUR INTEGRASI APLIKASI OFFICE
+            ================================================================= */
+            const scenarios = {
+                mailmerge: {
+                    steps: [
+                        { id: "m1", text: "1. Menyiapkan tabel penerima (Nama, NIS, Kelas) di Spreadsheet dengan header jelas." },
+                        { id: "m2", text: "2. Membuka template dokumen utama di Word Processor dan memilih sumber data (Select Recipients)." },
+                        { id: "m3", text: "3. Menempatkan Merge Field pada posisi yang tepat lalu memeriksa hasil lewat Preview Results." },
+                        { id: "m4", text: "4. Menjalankan Finish & Merge setelah seluruh data dan tata letak dipastikan benar." }
+                    ],
+                    expected: ["m1", "m2", "m3", "m4"]
+                },
+                chartlink: {
+                    steps: [
+                        { id: "c1", text: "1. Mengolah data nilai/rekap dan membuat grafik pada lembar kerja Spreadsheet." },
+                        { id: "c2", text: "2. Menyalin grafik dari Spreadsheet dan menempelkannya sebagai tautan (Link) ke Slide Presentasi." },
+                        { id: "c3", text: "3. Memperbarui angka pada tabel sumber Spreadsheet saat ada revisi data." },
+                        { id: "c4", text: "4. Memperbarui/menyegarkan tautan (Update Link) pada Slide agar grafik otomatis sinkron." }
+                    ],
+                    expected: ["c1", "c2", "c3", "c4"]
+                }
+            };
+
+            let pickedOrder = [];
+            const sim2Select = document.getElementById("sim2-scenario");
+            const sim2Pool = document.getElementById("sim2-steps-pool");
+            const sim2SeqList = document.getElementById("sim2-sequence-list");
+            const sim2Feedback = document.getElementById("sim2-feedback");
+
+            function renderSim2() {
+                const sc = scenarios[sim2Select.value];
+                sim2Pool.innerHTML = "";
+
+                // Tampilkan langkah dalam urutan acak deterministik per skenario
+                const displaySteps = sim2Select.value === "mailmerge"
+                    ? [sc.steps[2], sc.steps[0], sc.steps[3], sc.steps[1]]
+                    : [sc.steps[1], sc.steps[3], sc.steps[0], sc.steps[2]];
+
+                displaySteps.forEach((st) => {
+                    const btn = document.createElement("button");
+                    btn.type = "button";
+                    const posIdx = pickedOrder.indexOf(st.id);
+                    btn.className = "step-pill-btn" + (posIdx !== -1 ? " completed" : "");
+                    btn.textContent = st.text + (posIdx !== -1 ? ` [Urutan ke-${posIdx + 1}]` : "");
+                    btn.addEventListener("click", () => {
+                        if (posIdx !== -1) {
+                            pickedOrder.splice(posIdx, 1);
+                        } else {
+                            pickedOrder.push(st.id);
+                        }
+                        renderSim2();
+                    });
+                    sim2Pool.appendChild(btn);
+                });
+
+                if (pickedOrder.length === 0) {
+                    sim2SeqList.innerHTML = `<div style="color:#94a3b8;font-size:0.82rem;font-style:italic;">Belum ada langkah yang dipilih. Klik langkah di sebelah kiri.</div>`;
+                    sim2Feedback.textContent = "Status: Pilih langkah secara berurutan dari tahap 1 sampai 4.";
+                    return;
+                }
+
+                sim2SeqList.innerHTML = "";
+                pickedOrder.forEach((stepId, idx) => {
+                    const stepObj = sc.steps.find((s) => s.id === stepId);
+                    const isRightPos = sc.expected[idx] === stepId;
+                    const div = document.createElement("div");
+                    div.style.padding = "0.55rem 0.75rem";
+                    div.style.borderRadius = "9px";
+                    div.style.fontSize = "0.8rem";
+                    div.style.border = isRightPos ? "1px solid #10b981" : "1px solid #fb7185";
+                    div.style.background = isRightPos ? "rgba(16,185,129,0.14)" : "rgba(244,63,94,0.14)";
+                    div.textContent = `Posisi ${idx + 1}: ${stepObj.text.replace(/^\d+\.\s*/, "")}`;
+                    sim2SeqList.appendChild(div);
+                });
+
+                if (pickedOrder.length < sc.expected.length) {
+                    const allCorrectSoFar = pickedOrder.every((id, i) => id === sc.expected[i]);
+                    sim2Feedback.innerHTML = allCorrectSoFar
+                        ? `<span style="color:#6ee7b7;font-weight:700;">✓ Urutan sejauh ini sudah tepat!</span> Lanjutkan memilih langkah berikutnya.`
+                        : `<span style="color:#fda4af;font-weight:700;">⚠ Ada langkah yang belum sesuai urutan.</span> Klik langkah tersebut lagi untuk membatalkannya.`;
+                } else {
+                    const exactMatch = sc.expected.every((id, i) => id === pickedOrder[i]);
+                    sim2Feedback.innerHTML = exactMatch
+                        ? `<span style="color:#6ee7b7;font-weight:800;">🎉 Sempurna!</span> Seluruh alur integrasi tersusun tepat dan efisien.`
+                        : `<span style="color:#fda4af;font-weight:800;">Belum tepat sepenuhnya.</span> Tekan "Ulangi Urutan" untuk mencoba menyusun kembali.`;
+                }
+            }
+
+            sim2Select.addEventListener("change", () => {
+                pickedOrder = [];
+                renderSim2();
+            });
+
+            document.getElementById("sim2-reset-btn").addEventListener("click", () => {
+                pickedOrder = [];
+                renderSim2();
+            });
+
+            renderSim2();
+
+            /* =================================================================
+               5. LKPD & DISKUSI MANDIRI / KELOMPOK (LOCALSTORAGE + EKSPOR)
+            ================================================================= */
+            const lkpdIds = [
+                "lkpd-nama", "lkpd-kelas", "lkpd-topik",
+                "lkpd-mandiri-1", "lkpd-kelompok-1", "lkpd-kelompok-2", "lkpd-refleksi"
+            ];
+            const lkpdProgressLabel = document.getElementById("lkpd-progress-label");
+            const lkpdProgressFill = document.getElementById("lkpd-progress-fill");
+
+            function updateLkpdProgress() {
+                let filled = 0;
+                lkpdIds.forEach((id) => {
+                    const el = document.getElementById(id);
+                    if (el && el.value.trim().length > 0) filled++;
+                });
+                const pct = Math.round((filled / lkpdIds.length) * 100);
+                lkpdProgressLabel.textContent = pct + "%";
+                lkpdProgressFill.style.width = pct + "%";
+            }
+
+            lkpdIds.forEach((id) => {
+                const el = document.getElementById(id);
+                const saved = localStorage.getItem("inf_cibatu_" + id);
+                if (saved !== null && id !== "lkpd-topik") {
+                    el.value = saved;
+                }
+                el.addEventListener("input", () => {
+                    localStorage.setItem("inf_cibatu_" + id, el.value);
+                    updateLkpdProgress();
+                });
+            });
+            updateLkpdProgress();
+
+            function buildLkpdSummaryText() {
+                const val = (id) => document.getElementById(id).value.trim() || "(Belum diisi)";
+                return [
+                    "RINGKASAN LKPD INFORMATIKA KELAS X — SMAN 1 CIBATU",
+                    "Guru: Elmeida Zia Zenobia, S.Kom.",
+                    "Topik: Integrasi Antar Aplikasi Office (Pertemuan 1)",
+                    "------------------------------------------------------------",
+                    "Nama / Kelompok : " + val("lkpd-nama"),
+                    "Kelas           : " + val("lkpd-kelas"),
+                    "Sesi            : " + val("lkpd-topik"),
+                    "",
+                    "1. Diskusi Mandiri (Struktur Data & Mail Merge):",
+                    val("lkpd-mandiri-1"),
+                    "",
+                    "2. Diskusi Kelompok (Skenario Kegiatan Sekolah):",
+                    val("lkpd-kelompok-1"),
+                    "",
+                    "3. Analisis Risiko & Solusi Tautan:",
+                    val("lkpd-kelompok-2"),
+                    "",
+                    "4. Refleksi Pembelajaran:",
+                    val("lkpd-refleksi")
+                ].join("\n");
+            }
+
+            document.getElementById("copy-lkpd-btn").addEventListener("click", () => {
+                const text = buildLkpdSummaryText();
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(text).then(() => {
+                        showToast("Ringkasan jawaban LKPD berhasil disalin!");
+                    }).catch(() => fallbackCopy(text));
+                } else {
+                    fallbackCopy(text);
+                }
+            });
+
+            function fallbackCopy(text) {
+                const ta = document.createElement("textarea");
+                ta.value = text;
+                ta.style.position = "fixed";
+                ta.style.opacity = "0";
+                document.body.appendChild(ta);
+                ta.select();
+                try {
+                    document.execCommand("copy");
+                    showToast("Ringkasan jawaban LKPD berhasil disalin!");
+                } catch (e) {
+                    showToast("Gagal menyalin otomatis, silakan unduh file .TXT");
+                }
+                document.body.removeChild(ta);
+            }
+
+            document.getElementById("download-lkpd-btn").addEventListener("click", () => {
+                const blob = new Blob([buildLkpdSummaryText()], { type: "text/plain;charset=utf-8" });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement("a");
+                a.href = url;
+                a.download = "LKPD_Integrasi_Office_Pertemuan1.txt";
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                showToast("File ringkasan LKPD (.TXT) diunduh");
+            });
+
+            document.getElementById("print-lkpd-btn").addEventListener("click", () => {
+                window.print();
+            });
+
+            /* =================================================================
+               6. BANK 20 SOAL INTERAKTIF (6 SINGLE, 5 MULTIPLE, 4 TF, 5 DND)
+            ================================================================= */
+            const questions = [
+                // --- 6 SINGLE CHOICE (1 - 6) ---
+                {
+                    id: 1, type: "single", tag: "Single Choice • C2", tagClass: "tag-single",
+                    prompt: "Fitur Mail Merge pada aplikasi pengolah kata paling tepat digunakan untuk...",
+                    options: [
+                        "Membuat grafik batang dari tabel nilai rapor semester",
+                        "Menghasilkan banyak surat, undangan, atau sertifikat yang terpersonalisasi dari satu template dan daftar penerima",
+                        "Mengompres ukuran file presentasi agar lebih ringan saat dikirim",
+                        "Mengubah format dokumen teks menjadi file audio narasi",
+                        "Mengunci sel rumus agar tidak dapat dihapus pengguna lain"
+                    ],
+                    answer: 1,
+                    explanation: "Mail Merge menggabungkan satu dokumen utama (template) dengan sumber data (daftar penerima) untuk membuat surat/label/sertifikat massal secara otomatis."
+                },
+                {
+                    id: 2, type: "single", tag: "Single Choice • C2", tagClass: "tag-single",
+                    prompt: "Apa perbedaan utama antara menyisipkan tabel/grafik secara Static Copy dan Linked Object (Tautan)?",
+                    options: [
+                        "Static Copy hanya bisa dilakukan antar-sheet dalam satu file, sedangkan Linked Object lintas aplikasi",
+                        "Linked Object mempertahankan keterkaitan dengan file sumber sehingga dapat diperbarui saat data sumber berubah",
+                        "Static Copy selalu membutuhkan koneksi internet agar tampil di layar",
+                        "Linked Object menghapus file asli di Spreadsheet setelah ditempelkan",
+                        "Tidak ada perbedaan karena keduanya menyimpan salinan independen"
+                    ],
+                    answer: 1,
+                    explanation: "Linked Object menyimpan referensi ke sumber data sehingga perubahan data sumber dapat disinkronkan kembali ke dokumen tujuan."
+                },
+                {
+                    id: 3, type: "single", tag: "Single Choice • C3", tagClass: "tag-single",
+                    prompt: "Pada proses Mail Merge, tahapan yang berfungsi melihat tampilan nyata isi surat sebelum dicetak atau digabungkan secara massal disebut...",
+                    options: [
+                        "Insert Merge Field",
+                        "Select Recipients",
+                        "Preview Results",
+                        "Page Setup",
+                        "Print Layout"
+                    ],
+                    answer: 2,
+                    explanation: "Preview Results menampilkan data penerima aktual ke dalam field surat sehingga kita bisa mengecek kesesuaian teks dan tata letak sebelum Finish & Merge."
+                },
+                {
+                    id: 4, type: "single", tag: "Single Choice • C2", tagClass: "tag-single",
+                    prompt: "Aplikasi manakah yang paling sesuai dijadikan sumber data utama (Data Source) berisi daftar nama, NIS, asal kelas, dan nilai lomba sebelum digabungkan ke dokumen sertifikat?",
+                    options: [
+                        "Presentation (Slide)",
+                        "Spreadsheet (Lembar Kerja)",
+                        "Media Player",
+                        "Text Editor polos tanpa kolom",
+                        "PDF Viewer"
+                    ],
+                    answer: 1,
+                    explanation: "Spreadsheet dirancang khusus untuk mengelola data terstruktur berbentuk baris dan kolom (record dan field) secara rapi."
+                },
+                {
+                    id: 5, type: "single", tag: "Single Choice • C4", tagClass: "tag-single",
+                    prompt: "Seorang siswa menempelkan grafik rekap kehadiran ekstrakurikuler dari Spreadsheet ke Slide presentasi. Dua jam kemudian, pembina memperbarui jumlah hadir pada Spreadsheet. Mengapa grafik di Slide masih menampilkan angka lama sebelum diperbarui?",
+                    options: [
+                        "Karena grafik pada Slide tertaut secara dinamis namun tautannya belum di-update/disegarkan atau ditempel statis",
+                        "Karena aplikasi Slide tidak mampu membaca angka desimal",
+                        "Karena warna latar Slide menghalangi pembaruan angka",
+                        "Karena file Spreadsheet otomatis terkunci selamanya",
+                        "Karena grafik di Slide hanya bisa diperbarui setiap akhir tahun"
+                    ],
+                    answer: 0,
+                    explanation: "Tautan objek memerlukan proses pembaruan tautan (update link) atau jika ditempel statis/gambar maka nilainya tidak ikut berubah otomatis."
+                },
+                {
+                    id: 6, type: "single", tag: "Single Choice • C3", tagClass: "tag-single",
+                    prompt: "Sebelum menghubungkan file Spreadsheet ke Mail Merge, praktik terbaik pada baris pertama tabel data adalah...",
+                    options: [
+                        "Menggabungkan (Merge & Center) seluruh judul kolom menjadi satu sel panjang",
+                        "Menempatkan nama field/kolom yang jelas dan unik pada baris header (misalnya Nama_Peserta, Kelas)",
+                        "Mengosongkan baris pertama sebagai spasi dekoratif",
+                        "Mencampur angka dan catatan panjang dalam satu kolom tanpa aturan",
+                        "Menyembunyikan seluruh kolom agar tidak terlihat"
+                    ],
+                    answer: 1,
+                    explanation: "Baris header yang jelas dan tidak tergabung berantakan memudahkan pemetaan field saat menyusun Mail Merge."
+                },
+
+                // --- 5 MULTIPLE CHOICE / PG KOMPLEKS (7 - 11) ---
+                {
+                    id: 7, type: "multiple", tag: "Multiple Choice • C4", tagClass: "tag-multiple",
+                    prompt: "Manakah keuntungan utama mengintegrasikan Spreadsheet dengan Word Processor atau Presentation secara terstruktur? (Pilih semua jawaban yang benar)",
+                    options: [
+                        "Mengurangi kesalahan pengetikan berulang pada data yang sama",
+                        "Mempercepat pembuatan dokumen yang dipersonalisasi dalam jumlah banyak",
+                        "Menjaga konsistensi data antara sumber dan dokumen keluaran",
+                        "Menghapus kebutuhan untuk memeriksa ketelitian data sebelum dibagikan"
+                    ],
+                    answers: [0, 1, 2],
+                    explanation: "Integrasi menghemat waktu, mengurangi salah ketik berulang, dan menjaga konsistensi data; ketelitian pemeriksaan tetap wajib dilakukan."
+                },
+                {
+                    id: 8, type: "multiple", tag: "Multiple Choice • C4", tagClass: "tag-multiple",
+                    prompt: "Komponen apa saja yang diperlukan agar proses Mail Merge berjalan dengan baik? (Pilih semua jawaban yang benar)",
+                    options: [
+                        "Dokumen utama (template surat/sertifikat/label)",
+                        "Sumber data penerima (seperti tabel Spreadsheet)",
+                        "Penempatan merge field pada posisi yang sesuai",
+                        "Koneksi jaringan seluler berkecepatan tinggi di setiap sel"
+                    ],
+                    answers: [0, 1, 2],
+                    explanation: "Mail Merge bekerja secara lokal dengan dokumen utama, sumber data penerima, dan merge field."
+                },
+                {
+                    id: 9, type: "multiple", tag: "Multiple Choice • C5", tagClass: "tag-multiple",
+                    prompt: "Dalam situasi manakah menyisipkan objek sebagai Static Copy / Gambar lebih disarankan daripada Linked Object? (Pilih semua jawaban yang benar)",
+                    options: [
+                        "File dikirim ke pihak luar sebagai dokumen tunggal yang data angkanya sudah final",
+                        "Komputer penerima tidak memiliki akses ke folder file sumber eksternal",
+                        "Data sumber masih sering berubah dan wajib tersinkronisasi otomatis setiap saat",
+                        "Ingin mengunci tampilan visual agar tidak berubah meski file sumber diedit"
+                    ],
+                    answers: [0, 1, 3],
+                    explanation: "Static copy/gambar cocok saat data sudah final, file dikirim mandiri tanpa sumber eksternal, atau tampilan ingin dibekukan."
+                },
+                {
+                    id: 10, type: "multiple", tag: "Multiple Choice • C4", tagClass: "tag-multiple",
+                    prompt: "Contoh pekerjaan di lingkungan sekolah atau kepanitiaan yang sangat terbantu dengan integrasi antar aplikasi office adalah... (Pilih semua jawaban yang benar)",
+                    options: [
+                        "Mencetak surat undangan rapat orang tua siswa per kelas",
+                        "Menampilkan grafik rekap capaian kegiatan pada slide presentasi laporan",
+                        "Menerbitkan sertifikat peserta lomba dengan nama dan predikat berbeda",
+                        "Mengganti sistem pendingin ruangan laboratorium komputer"
+                    ],
+                    answers: [0, 1, 2],
+                    explanation: "Undangan massal, grafik laporan di slide, dan sertifikat terpersonalisasi merupakan contoh nyata integrasi aplikasi office."
+                },
+                {
+                    id: 11, type: "multiple", tag: "Multiple Choice • C4", tagClass: "tag-multiple",
+                    prompt: "Apa yang sebaiknya dilakukan sebelum menekan tombol Finish & Merge pada Mail Merge? (Pilih semua jawaban yang benar)",
+                    options: [
+                        "Melakukan Preview Results untuk mengecek beberapa penerima awal dan terpanjang",
+                        "Memastikan ejaan nama kolom/field sesuai dengan bagian kalimat",
+                        "Memeriksa spasi dan tanda baca di sekitar merge field",
+                        "Menghapus seluruh baris data pada file Spreadsheet"
+                    ],
+                    answers: [0, 1, 2],
+                    explanation: "Pengecekan melalui Preview Results, kesesuaian field, dan tanda baca mencegah kesalahan cetak massal."
+                },
+
+                // --- 4 TRUE OR FALSE (12 - 15) ---
+                {
+                    id: 12, type: "tf", tag: "True / False • C3", tagClass: "tag-tf",
+                    prompt: "BENAR atau SALAH: Jika sebuah grafik di Slide dibuat sebagai Linked Object ke file Spreadsheet, memindahkan atau menghapus file Spreadsheet sumber dapat membuat tautan grafik terputus.",
+                    answer: true,
+                    explanation: "BENAR. Linked Object bergantung pada jalur/lokasi file sumber; jika file sumber dipindah/dihapus, tautan bisa gagal diperbarui."
+                },
+                {
+                    id: 13, type: "tf", tag: "True / False • C2", tagClass: "tag-tf",
+                    prompt: "BENAR atau SALAH: Dalam Mail Merge, satu dokumen utama hanya bisa digunakan untuk mencetak satu penerima saja dan harus disalin manual per orang.",
+                    answer: false,
+                    explanation: "SALAH. Justru keunggulan Mail Merge adalah satu dokumen utama dapat dipakai untuk banyak baris data penerima secara otomatis."
+                },
+                {
+                    id: 14, type: "tf", tag: "True / False • C3", tagClass: "tag-tf",
+                    prompt: "BENAR atau SALAH: Menyisipkan merge field seperti <<Nama_Siswa>> ke dalam template surat memungkinkan nama tiap penerima muncul otomatis sesuai baris datanya.",
+                    answer: true,
+                    explanation: "BENAR. Merge field bertindak sebagai penampung dinamis yang diisi oleh nilai kolom pada tiap baris data penerima."
+                },
+                {
+                    id: 15, type: "tf", tag: "True / False • C4", tagClass: "tag-tf",
+                    prompt: "BENAR atau SALAH: Menyalin data dengan Paste biasa (statis) selalu lebih unggul daripada tautan dinamis dalam seluruh jenis laporan yang datanya masih berubah.",
+                    answer: false,
+                    explanation: "SALAH. Jika data masih berubah, tautan dinamis lebih unggul karena memudahkan sinkronisasi data terbaru."
+                },
+
+                // --- 5 DRAG AND DROP (16 - 20) ---
+                {
+                    id: 16, type: "dnd", tag: "Drag & Drop • C3", tagClass: "tag-dnd",
+                    prompt: "Pasangkan istilah integrasi berikut dengan arti yang paling tepat!",
+                    items: [
+                        { id: "q16_a", text: "Mail Merge" },
+                        { id: "q16_b", text: "Preview Results" },
+                        { id: "q16_c", text: "Linked Object" }
+                    ],
+                    targets: [
+                        { id: "t16_1", label: "Menggabungkan template dokumen dengan daftar penerima massal", accept: "q16_a" },
+                        { id: "t16_2", label: "Meninjau hasil pengisian field sebelum dicetak/digabung akhir", accept: "q16_b" },
+                        { id: "t16_3", label: "Objek tertaut ke file sumber agar dapat disinkronkan saat data berubah", accept: "q16_c" }
+                    ],
+                    explanation: "Mail Merge menggabungkan template & data penerima, Preview Results meninjau hasil sebelum finalisasi, dan Linked Object menautkan ke sumber data."
+                },
+                {
+                    id: 17, type: "dnd", tag: "Drag & Drop • C3", tagClass: "tag-dnd",
+                    prompt: "Pasangkan urutan kerja Mail Merge berikut dengan tahapannya!",
+                    items: [
+                        { id: "q17_a", text: "Tahap Awal" },
+                        { id: "q17_b", text: "Tahap Tengah" },
+                        { id: "q17_c", text: "Tahap Akhir" }
+                    ],
+                    targets: [
+                        { id: "t17_1", label: "Menyiapkan tabel sumber data & memilih daftar penerima (Select Recipients)", accept: "q17_a" },
+                        { id: "t17_2", label: "Menyisipkan Merge Field & memeriksa tampilan lewat Preview Results", accept: "q17_b" },
+                        { id: "t17_3", label: "Menjalankan Finish & Merge untuk menghasilkan keluaran final", accept: "q17_c" }
+                    ],
+                    explanation: "Urutan kerja Mail Merge dimulai dari menyiapkan/memilih penerima, menyisipkan merge field & preview, lalu Finish & Merge."
+                },
+                {
+                    id: 18, type: "dnd", tag: "Drag & Drop • C3", tagClass: "tag-dnd",
+                    prompt: "Pasangkan jenis aplikasi office berikut dengan fungsi utamanya dalam sebuah proyek integrasi!",
+                    items: [
+                        { id: "q18_a", text: "Spreadsheet" },
+                        { id: "q18_b", text: "Word Processor" },
+                        { id: "q18_c", text: "Presentation" }
+                    ],
+                    targets: [
+                        { id: "t18_1", label: "Mengelola tabel data numerik/daftar penerima dan membuat grafik", accept: "q18_a" },
+                        { id: "t18_2", label: "Menyusun surat resmi, laporan naratif, dan Mail Merge", accept: "q18_b" },
+                        { id: "t18_3", label: "Menyajikan poin visual ringkas dan grafik pada slide paparan", accept: "q18_c" }
+                    ],
+                    explanation: "Spreadsheet unggul untuk data & grafik, Word Processor untuk dokumen naratif & Mail Merge, dan Presentation untuk slide paparan."
+                },
+                {
+                    id: 19, type: "dnd", tag: "Drag & Drop • C4", tagClass: "tag-dnd",
+                    prompt: "Pasangkan kondisi kerja berikut dengan pilihan penyisipan objek yang paling sesuai!",
+                    items: [
+                        { id: "q19_a", text: "Linked Object" },
+                        { id: "q19_b", text: "Static Copy / Gambar" },
+                        { id: "q19_c", text: "Header Kolom Bersih" }
+                    ],
+                    targets: [
+                        { id: "t19_1", label: "Rekap nilai di Slide yang masih perlu diperbarui saat ada input susulan", accept: "q19_a" },
+                        { id: "t19_2", label: "Laporan final yang dikirim ke luar tanpa menyertakan file sumber", accept: "q19_b" },
+                        { id: "t19_3", label: "Syarat tabel Spreadsheet agar mudah dipetakan sebagai field Mail Merge", accept: "q19_c" }
+                    ],
+                    explanation: "Linked Object untuk data yang masih berubah, Static Copy/Gambar untuk dokumen mandiri/final, dan Header Kolom Bersih untuk pemetaan field."
+                },
+                {
+                    id: 20, type: "dnd", tag: "Drag & Drop • C4", tagClass: "tag-dnd",
+                    prompt: "Pasangkan masalah integrasi berikut dengan tindakan perbaikan yang tepat!",
+                    items: [
+                        { id: "q20_a", text: "Cek Preview Results" },
+                        { id: "q20_b", text: "Update Link" },
+                        { id: "q20_c", text: "Rapikan Struktur Kolom" }
+                    ],
+                    targets: [
+                        { id: "t20_1", label: "Nilai pada tabel Spreadsheet baru saja direvisi, tetapi grafik di Slide belum berubah", accept: "q20_b" },
+                        { id: "t20_2", label: "Ingin memastikan nama panjang siswa tidak membuat baris surat berantakan sebelum dicetak", accept: "q20_a" },
+                        { id: "t20_3", label: "Data penerima masih tercampur atau memiliki gabungan sel yang membingungkan field", accept: "q20_c" }
+                    ],
+                    explanation: "Update Link menyegarkan tautan, Preview Results mengecek tata letak hasil, dan merapikan kolom memperbaiki struktur sumber data."
+                }
+            ];
+
+            const questionsListEl = document.getElementById("questions-list");
+            const quizState = {};
+            let activeTapChip = null;
+
+            function evaluateSingleQuestion(q) {
+                const ans = quizState[q.id];
+                if (q.type === "single") {
+                    return ans === q.answer;
+                }
+                if (q.type === "tf") {
+                    return ans === q.answer;
+                }
+                if (q.type === "multiple") {
+                    if (!Array.isArray(ans) || ans.length !== q.answers.length) return false;
+                    return q.answers.every((val, i) => ans[i] === val);
+                }
+                if (q.type === "dnd") {
+                    if (!ans || typeof ans !== "object") return false;
+                    return q.targets.every((t) => ans[t.id] === t.accept);
+                }
+                return false;
+            }
+
+            function showQuestionFeedback(q, isCorrect) {
+                const card = document.getElementById("q-card-" + q.id);
+                const exp = document.getElementById("q-exp-" + q.id);
+                card.classList.remove("is-correct", "is-wrong");
+                card.classList.add(isCorrect ? "is-correct" : "is-wrong");
+
+                exp.className = "explanation-box " + (isCorrect ? "exp-correct" : "exp-wrong");
+                exp.innerHTML = isCorrect
+                    ? `<strong>✓ Tepat!</strong> ${q.explanation}`
+                    : `<strong>✕ Belum Tepat.</strong> <em>Pembahasan:</em> ${q.explanation}`;
+            }
+
+            function renderAllQuestions() {
+                questionsListEl.innerHTML = "";
+                activeTapChip = null;
+                const letters = ["A", "B", "C", "D", "E"];
+
+                questions.forEach((q) => {
+                    if (q.type === "multiple") quizState[q.id] = [];
+                    else if (q.type === "dnd") quizState[q.id] = {};
+                    else quizState[q.id] = null;
+
+                    const card = document.createElement("div");
+                    card.id = "q-card-" + q.id;
+                    card.className = "question-card";
+
+                    let html = `
+                        <div class="q-top">
+                            <span class="q-num-badge">
+                                <span class="q-num-circle">${q.id}</span>
+                                <span>Soal ${q.id} dari 20</span>
+                            </span>
+                            <span class="q-type-tag ${q.tagClass}">${q.tag}</span>
+                        </div>
+                        <p style="font-weight:600;font-size:0.94rem;margin-bottom:0.8rem;">${q.prompt}</p>
+                    `;
+
+                    if (q.type === "single") {
+                        q.options.forEach((opt, idx) => {
+                            html += `
+                                <label class="option-row">
+                                    <input type="radio" name="q_${q.id}" value="${idx}">
+                                    <span><strong>${letters[idx]}.</strong> ${opt}</span>
+                                </label>
+                            `;
+                        });
+                    } else if (q.type === "multiple") {
+                        q.options.forEach((opt, idx) => {
+                            html += `
+                                <label class="option-row">
+                                    <input type="checkbox" name="q_${q.id}" value="${idx}">
+                                    <span>${opt}</span>
+                                </label>
+                            `;
+                        });
+                    } else if (q.type === "tf") {
+                        html += `
+                            <div class="tf-grid">
+                                <label class="option-row" style="justify-content:center;font-weight:700;">
+                                    <input type="radio" name="q_${q.id}" value="true">
+                                    <span>BENAR</span>
+                                </label>
+                                <label class="option-row" style="justify-content:center;font-weight:700;">
+                                    <input type="radio" name="q_${q.id}" value="false">
+                                    <span>SALAH</span>
+                                </label>
+                            </div>
+                        `;
+                    } else if (q.type === "dnd") {
+                        const shuffled = [...q.items].sort(() => Math.random() - 0.5);
+                        html += `
+                            <div style="font-size:0.78rem;color:var(--text-muted);margin-bottom:0.45rem;">
+                                Seret (<em>drag</em>) kartu ke kotak target, atau <strong>klik kartu lalu klik kotak target</strong>.
+                            </div>
+                            <div id="dnd-pool-${q.id}" class="dnd-pool">
+                                ${shuffled.map((it) => `
+                                    <div id="${it.id}" class="dnd-chip" draggable="true" data-qid="${q.id}" data-item="${it.id}">${it.text}</div>
+                                `).join("")}
+                            </div>
+                            <div>
+                                ${q.targets.map((tg) => `
+                                    <div class="dnd-pair-row">
+                                        <div style="font-size:0.84rem;font-weight:500;">${tg.label}</div>
+                                        <div id="${tg.id}" class="dnd-target" data-qid="${q.id}" data-target="${tg.id}">
+                                            Letakkan kartu di sini
+                                        </div>
+                                    </div>
+                                `).join("")}
+                            </div>
+                        `;
+                    }
+
+                    html += `
+                        <div class="q-actions no-print">
+                            <button type="button" class="btn btn-soft check-single-btn" data-qid="${q.id}" style="min-height:36px;padding:0.35rem 0.8rem;font-size:0.78rem;">
+                                Periksa Soal ${q.id}
+                            </button>
+                        </div>
+                        <div id="q-exp-${q.id}" class="explanation-box" style="display:none;"></div>
+                    `;
+
+                    card.innerHTML = html;
+                    questionsListEl.appendChild(card);
+                });
+
+                attachQuestionListeners();
+            }
+
+            function placeChip(chip, targetZone) {
+                const qid = Number(targetZone.dataset.qid);
+                const targetId = targetZone.dataset.target;
+                const pool = document.getElementById("dnd-pool-" + qid);
+
+                const existing = targetZone.querySelector(".dnd-chip");
+                if (existing) {
+                    pool.appendChild(existing);
+                }
+
+                Object.keys(quizState[qid]).forEach((k) => {
+                    if (quizState[qid][k] === chip.dataset.item) {
+                        delete quizState[qid][k];
+                    }
+                });
+
+                targetZone.innerHTML = "";
+                targetZone.appendChild(chip);
+                quizState[qid][targetId] = chip.dataset.item;
+            }
+
+            function attachQuestionListeners() {
+                questions.forEach((q) => {
+                    if (q.type === "single" || q.type === "tf") {
+                        document.querySelectorAll(`input[name="q_${q.id}"]`).forEach((inp) => {
+                            inp.addEventListener("change", (e) => {
+                                quizState[q.id] = q.type === "single" ? Number(e.target.value) : (e.target.value === "true");
+                            });
+                        });
+                    } else if (q.type === "multiple") {
+                        document.querySelectorAll(`input[name="q_${q.id}"]`).forEach((cb) => {
+                            cb.addEventListener("change", () => {
+                                quizState[q.id] = Array.from(document.querySelectorAll(`input[name="q_${q.id}"]:checked`))
+                                    .map((el) => Number(el.value))
+                                    .sort((a, b) => a - b);
+                            });
+                        });
+                    }
+                });
+
+                document.querySelectorAll(".dnd-chip").forEach((chip) => {
+                    chip.addEventListener("dragstart", (e) => {
+                        e.dataTransfer.setData("text/plain", chip.id);
+                    });
+                    chip.addEventListener("click", (e) => {
+                        e.stopPropagation();
+                        if (activeTapChip === chip) {
+                            chip.classList.remove("selected-tap");
+                            activeTapChip = null;
+                        } else {
+                            document.querySelectorAll(".dnd-chip").forEach((c) => c.classList.remove("selected-tap"));
+                            chip.classList.add("selected-tap");
+                            activeTapChip = chip;
+                        }
+                    });
+                });
+
+                document.querySelectorAll(".dnd-target").forEach((zone) => {
+                    zone.addEventListener("dragover", (e) => {
+                        e.preventDefault();
+                        zone.classList.add("drag-over");
+                    });
+                    zone.addEventListener("dragleave", () => {
+                        zone.classList.remove("drag-over");
+                    });
+                    zone.addEventListener("drop", (e) => {
+                        e.preventDefault();
+                        zone.classList.remove("drag-over");
+                        const chipId = e.dataTransfer.getData("text/plain");
+                        const chip = document.getElementById(chipId);
+                        if (chip && chip.dataset.qid === zone.dataset.qid) {
+                            placeChip(chip, zone);
+                        }
+                    });
+                    zone.addEventListener("click", () => {
+                        if (activeTapChip && activeTapChip.dataset.qid === zone.dataset.qid) {
+                            placeChip(activeTapChip, zone);
+                            activeTapChip.classList.remove("selected-tap");
+                            activeTapChip = null;
+                        }
+                    });
+                });
+
+                document.querySelectorAll(".check-single-btn").forEach((btn) => {
+                    btn.addEventListener("click", () => {
+                        const qid = Number(btn.dataset.qid);
+                        const qObj = questions.find((item) => item.id === qid);
+                        const ok = evaluateSingleQuestion(qObj);
+                        document.getElementById("q-exp-" + qid).style.display = "block";
+                        showQuestionFeedback(qObj, ok);
+                    });
+                });
+            }
+
+            document.getElementById("check-all-quiz-btn").addEventListener("click", () => {
+                let correctTotal = 0;
+                questions.forEach((q) => {
+                    const ok = evaluateSingleQuestion(q);
+                    if (ok) correctTotal++;
+                    document.getElementById("q-exp-" + q.id).style.display = "block";
+                    showQuestionFeedback(q, ok);
+                });
+
+                const score = Math.round((correctTotal / questions.length) * 100);
+                document.getElementById("score-value").textContent = score;
+                document.getElementById("score-correct-count").textContent = correctTotal;
+
+                let catMsg = "";
+                if (score >= 85) {
+                    catMsg = "Sangat Baik! Kamu sudah menguasai konsep integrasi aplikasi office secara mendalam.";
+                } else if (score >= 70) {
+                    catMsg = "Baik! Tinjau kembali pembahasan pada soal yang belum tepat agar makin mantap.";
+                } else {
+                    catMsg = "Perlu Latihan Lanjutan. Coba ulangi simulasi interaktif lalu periksa kembali pembahasan tiap soal.";
+                }
+                document.getElementById("score-category").textContent = catMsg;
+
+                const banner = document.getElementById("score-banner");
+                banner.classList.add("visible");
+                banner.scrollIntoView({ behavior: "smooth", block: "center" });
+                showToast("Skor akhir kamu: " + score + " / 100");
+            });
+
+            document.getElementById("reset-all-quiz-btn").addEventListener("click", () => {
+                document.getElementById("score-banner").classList.remove("visible");
+                renderAllQuestions();
+                document.getElementById("latihan-20-soal").scrollIntoView({ behavior: "smooth" });
+                showToast("Seluruh 20 soal telah diatur ulang");
+            });
+
+            renderAllQuestions();
+        })();
+    </script>
+</body>
+</html>
